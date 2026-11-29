@@ -468,7 +468,7 @@ function viewSettings() {
       <h2>GitHub-Daten-Repo</h2>
       <p class="sub">Pläne und Trainings werden als JSON in diesem Repo gespeichert. Der Token bleibt nur auf diesem Gerät.</p>
       <label class="block">Besitzer<input id="s-owner" value="${esc(s.owner)}" autocapitalize="off" autocorrect="off" placeholder="Kimbaleo"></label>
-      <label class="block">Repo<input id="s-repo" value="${esc(s.repo)}" autocapitalize="off" autocorrect="off" placeholder="trainings-daten"></label>
+      <label class="block">Repo<input id="s-repo" value="${esc(s.repo)}" autocapitalize="off" autocorrect="off" placeholder="Trainingsdaten"></label>
       <label class="block">Branch<input id="s-branch" value="${esc(s.branch)}" autocapitalize="off" autocorrect="off"></label>
       <label class="block">Token<input id="s-token" type="password" value="${esc(s.token)}" autocomplete="off" placeholder="github_pat_…"></label>
       <div class="row">
@@ -650,7 +650,7 @@ document.addEventListener('visibilitychange', () => {
 // ---------- Start ----------
 (async () => {
   if (!state.settings.owner && !state.settings.repo) {
-    state.settings = { owner: 'Kimbaleo', repo: 'trainings-daten', branch: 'main', token: '' };
+    state.settings = { owner: 'Kimbaleo', repo: 'Trainingsdaten', branch: 'main', token: '' };
   }
   await loadDefaultPlans();
   if (state.active) wakeLock(true);

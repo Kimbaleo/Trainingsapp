@@ -1,6 +1,6 @@
 # Trainings-App
 
-Eigene Trainings-App fürs iPhone, als Web-App (PWA) über GitHub Pages. Pläne und Trainings liegen als JSON im privaten Repo `trainings-daten`.
+Eigene Trainings-App fürs iPhone, als Web-App (PWA) über GitHub Pages. Pläne und Trainings liegen als JSON im privaten Repo `Trainingsdaten`.
 
 ## Funktionen
 - Trainingspläne (Tag A, B, Bonustag C) starten, Gewicht und Wiederholungen pro Satz eintragen und abhaken
@@ -14,14 +14,14 @@ Eigene Trainings-App fürs iPhone, als Web-App (PWA) über GitHub Pages. Pläne 
 ## Einrichtung
 1. **GitHub Pages aktivieren:** Repo `Trainingsapp` › Settings › Pages › Branch `main`, Ordner `/ (root)`. Die App läuft dann unter `https://kimbaleo.github.io/Trainingsapp/`.
 2. **Token erstellen:** GitHub › Settings › Developer settings › Fine-grained tokens › Generate new token.
-   - Repository access: *Only select repositories* › `trainings-daten`
+   - Repository access: *Only select repositories* › `Trainingsdaten`
    - Permissions › Repository › **Contents: Read and write**
    - Ablaufdatum nach Wunsch (z. B. 1 Jahr)
 3. **Auf dem iPhone:** Seite in Safari öffnen › Teilen › *Zum Home-Bildschirm*. App öffnen › Einstellungen › Token einfügen › *Speichern und verbinden*.
 
 Der Token wird nur im Speicher der App auf deinem Gerät abgelegt und nur an api.github.com geschickt.
 
-## Datenformat (Repo `trainings-daten`)
+## Datenformat (Repo `Trainingsdaten`)
 - `data/plans.json`: `{ plans: [{ id, name, note, exercises: [{ name, sets, repsMin, repsMax, rest (Sek.), inc (kg), start (kg|null), note }] }] }`
 - `data/workouts/<Jahr>.json`: `{ year, workouts: [{ id, start, name, plan, durationMin, notes, source, updatedAt, exercises: [{ name, notes, sets: [{ w, r, type? }] }] }] }`
 
@@ -29,7 +29,7 @@ Pläne kannst du also auch direkt auf GitHub bearbeiten; die App holt sie beim n
 
 ## Strong-Export einspielen ohne App
 ```
-node tools/import-strong.mjs strong.csv ../trainings-daten
+node tools/import-strong.mjs strong.csv ../Trainingsdaten
 ```
 
 ## Entwicklung
