@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Training</title>
+  <meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Training">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span class="brand">Training</span>
+    <button id="sync" class="sync muted" aria-label="Mit GitHub abgleichen">lokal</button>
+  </header>
+  <main id="main"></main>
+  <div id="rest" class="rest" hidden>
+    <div class="rest-bar"></div>
+    <span class="rest-label">Pause</span>
+    <span class="rest-time">0:00</span>
+    <button data-action="rest-minus">−15</button>
+    <button data-action="rest-plus">+15</button>
+    <button data-action="rest-skip">Weiter</button>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <nav>
+    <button data-tab="train" class="on"><span aria-hidden="true">▶</span>Training</button>
+    <button data-tab="plans"><span aria-hidden="true">☰</span>Pläne</button>
+    <button data-tab="history"><span aria-hidden="true">◷</span>Verlauf</button>
+    <button data-tab="settings"><span aria-hidden="true">⚙</span>Einstellungen</button>
+  </nav>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
