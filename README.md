@@ -12,7 +12,7 @@ Eigene Trainings-App fürs iPhone, als Web-App (PWA) über GitHub Pages. Pläne 
 - Funktioniert offline, gleicht mit GitHub ab, sobald wieder Netz da ist
 
 ## Einrichtung
-1. **GitHub Pages aktivieren:** Repo `trainings-app` › Settings › Pages › Branch `main`, Ordner `/ (root)`. Die App läuft dann unter `https://kimbaleo.github.io/trainings-app/`.
+1. **GitHub Pages aktivieren:** Repo `Trainingsapp` › Settings › Pages › Branch `main`, Ordner `/ (root)`. Die App läuft dann unter `https://kimbaleo.github.io/Trainingsapp/`.
 2. **Token erstellen:** GitHub › Settings › Developer settings › Fine-grained tokens › Generate new token.
    - Repository access: *Only select repositories* › `trainings-daten`
    - Permissions › Repository › **Contents: Read and write**
