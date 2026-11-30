@@ -8,6 +8,7 @@ Eigene Trainings-App fürs iPhone, als Web-App (PWA) über GitHub Pages. Pläne 
 - Pausentimer mit Ton, Bildschirm bleibt an
 - Pläne direkt in der App ändern: Übungen, Sätze, Wiederholungen, Pausen, Steigerung, Startgewicht
 - Verlauf mit Einheiten pro Woche und Diagramm pro Übung
+- Piktogramm für jede Übung (in Training, Plänen und Verlauf), Zuordnung über den Übungsnamen in `js/pictos.js`
 - Strong-CSV-Import
 - Funktioniert offline, gleicht mit GitHub ab, sobald wieder Netz da ist
 

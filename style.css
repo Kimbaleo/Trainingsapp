@@ -143,3 +143,18 @@ nav button.on { color: var(--accent); }
   transition: all .2s; pointer-events: none; max-width: calc(100% - 32px);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Piktogramme */
+.picto { width: 56px; height: 56px; flex-shrink: 0; color: var(--text); background: var(--input); border-radius: 12px; padding: 4px; }
+.picto.sm { width: 40px; height: 40px; border-radius: 10px; padding: 3px; }
+.picto.lg { width: 96px; height: 96px; border-radius: 16px; padding: 6px; }
+.picto polyline, .picto circle, .picto path { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.picto .h { fill: currentColor; stroke: none; }
+.picto .e { stroke: var(--accent); stroke-width: 3; }
+.picto .a { stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 3 3; }
+.ex-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ex-title h1, .ex-title h2 { min-width: 0; }
+.ex.edit .ex-head { justify-content: flex-start; }
+.ex.edit .ex-head .ex-name { flex: 1; }
+.li-row { display: flex; align-items: center; gap: 12px; }
+.li-row span span { color: var(--muted); font-size: 14px; }

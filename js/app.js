@@ -3,6 +3,7 @@ import {
   importWorkouts, setPlans, loadDefaultPlans, now, gh,
 } from './store.js';
 import { strongToWorkouts } from './strong.js';
+import { picto } from './pictos.js';
 
 // ---------- Helfer ----------
 const $ = s => document.querySelector(s);
@@ -252,7 +253,7 @@ function viewActive() {
     ${a.exercises.map((e, i) => `
       <section class="ex">
         <div class="ex-head">
-          <h2>${esc(e.name)}</h2>
+          <div class="ex-title">${picto(e.name)}<h2>${esc(e.name)}</h2></div>
           <div class="ex-tools">
             <button class="icon" data-action="ex-up" data-i="${i}" aria-label="Nach oben">↑</button>
             <button class="icon" data-action="ex-del" data-i="${i}" aria-label="Entfernen">✕</button>
@@ -322,6 +323,7 @@ function viewPlanEdit() {
     ${p.exercises.map((e, i) => `
       <section class="ex edit">
         <div class="ex-head">
+          ${picto(e.name, 'picto sm')}
           <input class="ex-name" list="ex-names" data-pe="${i}" data-f="name" value="${esc(e.name)}" placeholder="Übung" aria-label="Übungsname">
           <div class="ex-tools">
             <button class="icon" data-action="pe-up" data-i="${i}" aria-label="Nach oben">↑</button>
@@ -364,7 +366,7 @@ function viewHistory() {
     return `<h1>Verlauf</h1>${tabs}<div class="list">
       ${[...stats].sort((a, b) => b[1].last.localeCompare(a[1].last)).map(([name, s]) => `
         <button class="list-item" data-action="exercise" data-name="${esc(name)}">
-          <strong>${esc(name)}</strong><span>${s.n}× · zuletzt ${fmtShort(s.last)}</span>
+          <span class="li-row">${picto(name, 'picto sm')}<span><strong>${esc(name)}</strong><br><span>${s.n}× · zuletzt ${fmtShort(s.last)}</span></span></span>
         </button>`).join('')}</div>`;
   }
   // Wochen-Zähler der letzten 8 Wochen
@@ -407,7 +409,7 @@ function viewWorkout(w) {
     ${w.notes ? `<p class="note-text">${esc(w.notes)}</p>` : ''}
     ${w.exercises.map(e => `
       <section class="ex">
-        <h2><button class="link" data-action="exercise" data-name="${esc(e.name)}">${esc(e.name)}</button></h2>
+        <h2 class="ex-title">${picto(e.name, 'picto sm')}<button class="link" data-action="exercise" data-name="${esc(e.name)}">${esc(e.name)}</button></h2>
         <ol class="done-sets">${e.sets.map(s => `<li>${s.type ? `<em>${esc(s.type)}</em> ` : ''}${kg(s.w)} kg × ${kg(s.r)}${s.sec ? ` · ${s.sec}s` : ''}</li>`).join('')}</ol>
         ${e.notes ? `<p class="note-text">${esc(e.notes)}</p>` : ''}
       </section>`).join('')}
@@ -428,7 +430,7 @@ function viewExercise(name) {
   const pr = points.reduce((m, p) => Math.max(m, p.top), 0);
   return `
     <button class="back" data-action="back">‹ Zurück</button>
-    <h1>${esc(name)}</h1>
+    <div class="ex-title">${picto(name, 'picto lg')}<h1>${esc(name)}</h1></div>
     <p class="sub">${points.length} Einheiten · Bestes Gewicht ${kg(pr)} kg</p>
     ${chart(points)}
     <div class="list">
