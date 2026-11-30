@@ -51,13 +51,13 @@ const RULES = [
   [/calf/i, 'calf'],
   [/abductor/i, 'abductor'],
   [/adductor/i, 'adductor'],
-  [/squat/i, 'squat'],
+  [/squat|lunge|step-up/i, 'squat'],
   [/deadlift|rdl|good morning/i, 'deadlift'],
   [/incline/i, 'incline'],
   [/chest press/i, 'chestPress'],
   [/bench press/i, 'bench'],
   [/reverse fly|rear delt/i, 'reverseFly'],
-  [/fly|pec deck/i, 'fly'],
+  [/fly|pec deck|crossover/i, 'fly'],
   [/pulldown|pull ?up|chin ?up/i, 'latPulldown'],
   [/one arm row|bent over.*row|dumbbell row/i, 'dbRow'],
   [/row/i, 'row'],
@@ -67,7 +67,8 @@ const RULES = [
   [/lateral raise|front raise/i, 'lateral'],
   [/triceps|tricep|pushdown|skull/i, 'pushdown'],
   [/bicep|curl/i, 'curl'],
-  [/crunch|sit ?up/i, 'crunch'],
+  [/crunch|sit ?up|plank|twist|ab wheel/i, 'crunch'],
+  [/dip|push ?up/i, 'chestPress'],
 ];
 
 export function pictoKey(name) {

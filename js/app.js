@@ -4,6 +4,7 @@ import {
 } from './store.js';
 import { strongToWorkouts } from './strong.js';
 import { picto } from './pictos.js';
+import { CATALOG, catalogEntry } from './catalog.js';
 
 // ---------- Helfer ----------
 const $ = s => document.querySelector(s);
@@ -92,7 +93,7 @@ function startWorkout(planId) {
 async function finishWorkout() {
   const a = state.active;
   const exercises = a.exercises.map(e => ({
-    name: e.name, notes: e.notes,
+    name: e.name, notes: e.notes, ...(e.replaces ? { replaces: e.replaces } : {}),
     sets: e.sets.filter(s => s.done && num(s.r) != null).map(s => ({ w: num(s.w) ?? 0, r: num(s.r) })),
   })).filter(e => e.sets.length);
   if (!exercises.length) {
@@ -167,6 +168,96 @@ async function wakeLock(on) {
     if (on && 'wakeLock' in navigator && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
     if (!on && lock) { await lock.release(); lock = null; }
   } catch {}
+}
+
+
+// ---------- Übungsauswahl (Liste nach Muskelgruppen) und Abfragen ----------
+const DEFAULT_EX = { sets: 3, repsMin: 8, repsMax: 12, rest: 90, inc: 2.5 };
+function planExerciseFor(name) {
+  const known = (state.plans?.plans || []).flatMap(p => p.exercises).find(e => e.name === name);
+  if (known) return clone(known);
+  const c = catalogEntry(name) || DEFAULT_EX;
+  return { name, sets: c.sets, repsMin: c.repsMin, repsMax: c.repsMax, rest: c.rest, inc: c.inc, start: null, note: '' };
+}
+
+function swapExercise(i, name, permanent) {
+  const old = state.active.exercises[i];
+  const orig = old.replaces || old.name;
+  const c = catalogEntry(name);
+  const t = old.target || planExerciseFor(name);
+  const pe = { name, sets: t.sets, repsMin: t.repsMin, repsMax: t.repsMax, rest: t.rest, inc: c ? c.inc : (t.inc ?? 2.5), start: null, note: '' };
+  const ne = makeActiveExercise(pe);
+  ne.replaces = orig; ne.swapPermanent = permanent; ne.notes = old.notes;
+  state.active.exercises[i] = ne;
+  persist('active');
+  if (permanent) {
+    const plans = clone(state.plans);
+    const p = plans.plans.find(x => x.id === state.active.plan);
+    const k = p.exercises.findIndex(x => x.name === orig);
+    if (k >= 0) p.exercises[k] = { ...p.exercises[k], name, start: null, inc: pe.inc, note: '' };
+    setPlans(plans);
+    toast(`${name} steht jetzt fest im Plan`);
+    trySync();
+  } else toast(`${name} nur für heute`);
+  render();
+}
+
+function openPicker(title, onPick) {
+  ui.sheet = { mode: 'picker', title, onPick };
+  renderSheet();
+}
+function openChoice(title, text, options) {
+  ui.sheet = { mode: 'choice', title, text, options };
+  renderSheet();
+}
+function closeSheet() { ui.sheet = null; renderSheet(); }
+
+function pickGroups(q) {
+  const norm = x => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const hit = (e, g) => words.every(w => norm(`${e.name} ${e.de || ''} ${g}`).includes(w));
+  const known = new Set(CATALOG.flatMap(g => g.items.map(e => e.name)));
+  const own = exerciseNames().filter(n => !known.has(n)).map(name => ({ name, de: '' }));
+  const groups = [...CATALOG, { group: 'Weitere aus deinem Verlauf', items: own }];
+  return groups.map(g => ({ group: g.group, items: g.items.filter(e => hit(e, g.group)) })).filter(g => g.items.length);
+}
+
+function renderPickList() {
+  const q = $('#pick-q')?.value.trim() || '';
+  const groups = pickGroups(q);
+  const exact = groups.some(g => g.items.some(e => e.name.toLowerCase() === q.toLowerCase()));
+  $('#pick-list').innerHTML =
+    (q && !exact ? `<button class="pick-item custom" data-action="pick-custom"><span class="plus">+</span><span><strong>„${esc(q)}“</strong><br><span>als eigene Übung verwenden</span></span></button>` : '') +
+    groups.map((g, k) => `<div class="pg-anchor" id="pg-${k}"></div><h3 class="pick-group">${esc(g.group)}</h3>` + g.items.map(e => `
+      <button class="pick-item" data-action="pick" data-name="${esc(e.name)}">
+        ${picto(e.name, 'picto sm')}<span><strong>${esc(e.name)}</strong>${e.de ? `<br><span>${esc(e.de)}</span>` : ''}</span>
+      </button>`).join('')).join('') +
+    (!groups.length && !q ? '<p class="empty">Keine Übungen gefunden.</p>' : '');
+}
+
+function renderSheet() {
+  const el = $('#sheet');
+  document.body.classList.toggle('sheet-open', !!ui.sheet);
+  if (!ui.sheet) { el.innerHTML = ''; return; }
+  const s = ui.sheet;
+  if (s.mode === 'picker') {
+    el.innerHTML = `<div class="backdrop" data-action="sheet-close"></div>
+      <div class="sheet" role="dialog" aria-label="${esc(s.title)}">
+        <div class="sheet-head"><strong>${esc(s.title)}</strong><button class="back" data-action="sheet-close">Schließen</button></div>
+        <input id="pick-q" type="search" placeholder="Suchen, z. B. Brust, Latzug, Curl" autocomplete="off" autocorrect="off">
+        <div class="chips">${CATALOG.map((g, k) => `<button data-action="pick-jump" data-k="${k}">${esc(g.group.replace('Beine: Oberschenkel', 'Beine'))}</button>`).join('')}</div>
+        <div class="pick-list" id="pick-list"></div>
+      </div>`;
+    renderPickList();
+  } else {
+    el.innerHTML = `<div class="backdrop" data-action="sheet-close"></div>
+      <div class="sheet choice" role="dialog" aria-label="${esc(s.title)}">
+        <strong class="choice-title">${esc(s.title)}</strong>
+        <p class="sub">${esc(s.text)}</p>
+        ${s.options.map((o, k) => `<button class="btn wide ${o.primary ? 'primary' : ''}" data-action="choice" data-k="${k}">${esc(o.label)}</button>`).join('')}
+        <button class="btn wide ghost" data-action="sheet-close">Abbrechen</button>
+      </div>`;
+  }
 }
 
 // ---------- Sync ----------
@@ -255,10 +346,12 @@ function viewActive() {
         <div class="ex-head">
           <div class="ex-title">${picto(e.name)}<h2>${esc(e.name)}</h2></div>
           <div class="ex-tools">
+            <button class="icon" data-action="ex-swap" data-i="${i}" aria-label="Übung ersetzen">⇄</button>
             <button class="icon" data-action="ex-up" data-i="${i}" aria-label="Nach oben">↑</button>
             <button class="icon" data-action="ex-del" data-i="${i}" aria-label="Entfernen">✕</button>
           </div>
         </div>
+        ${e.replaces ? `<p class="swapped">Ersetzt ${esc(e.replaces)}${e.swapPermanent ? ', dauerhaft im Plan' : ', nur heute'}</p>` : ''}
         ${e.target ? `<p class="target">${e.target.sets} × ${range(e.target.repsMin, e.target.repsMax)} · Pause ${fmtRest(e.target.rest)}${e.target.note ? ' · ' + esc(e.target.note) : ''}</p>` : ''}
         ${e.lastText ? `<p class="last">Letztes Mal ${esc(e.lastText)}</p>` : ''}
         ${e.hint ? `<p class="hint ${e.up ? 'up' : ''}">${esc(e.hint)}</p>` : ''}
@@ -278,14 +371,7 @@ function viewActive() {
           <input class="note" data-i="${i}" data-f="notes" value="${esc(e.notes)}" placeholder="Notiz">
         </div>
       </section>`).join('')}
-    <section class="ex add">
-      <label for="add-ex">Übung hinzufügen</label>
-      <div class="row">
-        <input id="add-ex" list="ex-names" placeholder="Name, z. B. Dips">
-        <button class="btn" data-action="ex-add">Hinzufügen</button>
-      </div>
-      <datalist id="ex-names">${exerciseNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-    </section>
+    <button class="btn wide" data-action="ex-add">+ Übung hinzufügen</button>
     <label class="block">Notiz zum Training
       <textarea data-f="wnotes" rows="2">${esc(a.notes)}</textarea>
     </label>
@@ -323,7 +409,7 @@ function viewPlanEdit() {
     ${p.exercises.map((e, i) => `
       <section class="ex edit">
         <div class="ex-head">
-          ${picto(e.name, 'picto sm')}
+          <button class="picto-btn" data-action="pe-pick" data-i="${i}" aria-label="Übung aus Liste wählen">${picto(e.name, 'picto sm')}</button>
           <input class="ex-name" list="ex-names" data-pe="${i}" data-f="name" value="${esc(e.name)}" placeholder="Übung" aria-label="Übungsname">
           <div class="ex-tools">
             <button class="icon" data-action="pe-up" data-i="${i}" aria-label="Nach oben">↑</button>
@@ -410,6 +496,7 @@ function viewWorkout(w) {
     ${w.exercises.map(e => `
       <section class="ex">
         <h2 class="ex-title">${picto(e.name, 'picto sm')}<button class="link" data-action="exercise" data-name="${esc(e.name)}">${esc(e.name)}</button></h2>
+        ${e.replaces ? `<p class="swapped">statt ${esc(e.replaces)}</p>` : ''}
         <ol class="done-sets">${e.sets.map(s => `<li>${s.type ? `<em>${esc(s.type)}</em> ` : ''}${kg(s.w)} kg × ${kg(s.r)}${s.sec ? ` · ${s.sec}s` : ''}</li>`).join('')}</ol>
         ${e.notes ? `<p class="note-text">${esc(e.notes)}</p>` : ''}
       </section>`).join('')}
@@ -526,13 +613,33 @@ const actions = {
     if (e.sets.some(s => s.done) && !confirm(`${e.name} mit abgehakten Sätzen entfernen?`)) return;
     state.active.exercises.splice(+el.dataset.i, 1); persist('active'); render();
   },
-  'ex-add': () => {
-    const name = $('#add-ex').value.trim();
-    if (!name) return;
-    const known = (state.plans?.plans || []).flatMap(p => p.exercises).find(e => e.name === name);
-    const pe = known || { name, sets: 3, repsMin: 8, repsMax: 12, rest: 90, inc: 2.5, start: null, note: '' };
-    state.active.exercises.push(makeActiveExercise(pe));
+  'ex-add': () => openPicker('Übung hinzufügen', name => {
+    state.active.exercises.push(makeActiveExercise(planExerciseFor(name)));
     persist('active'); render();
+    setTimeout(() => document.querySelectorAll('section.ex').item(state.active.exercises.length - 1)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }),
+  'ex-swap': el => {
+    const i = +el.dataset.i, old = state.active.exercises[i];
+    if (old.sets.some(s => s.done) && !confirm(`Bei ${old.name} sind schon Sätze abgehakt. Diese gehen beim Ersetzen verloren. Trotzdem ersetzen?`)) return;
+    openPicker(`${old.name} ersetzen durch …`, name => {
+      if (name === old.name) return;
+      const plan = (state.plans?.plans || []).find(p => p.id === state.active.plan);
+      const inPlan = plan && plan.exercises.some(x => x.name === (old.replaces || old.name));
+      if (!inPlan) return swapExercise(i, name, false);
+      openChoice(`${old.name} durch ${name} ersetzen`, `Soll ${name} ab jetzt fest in „${plan.name}“ stehen oder nur heute protokolliert werden?`, [
+        { label: 'Nur für dieses Training', primary: true, run: () => swapExercise(i, name, false) },
+        { label: `Dauerhaft in „${plan.name}“ übernehmen`, run: () => swapExercise(i, name, true) },
+      ]);
+    });
+  },
+  pick: el => { const f = ui.sheet?.onPick; closeSheet(); f?.(el.dataset.name); },
+  'pick-custom': () => { const q = $('#pick-q').value.trim(); const f = ui.sheet?.onPick; if (!q) return; closeSheet(); f?.(q); },
+  choice: el => { const opt = ui.sheet?.options?.[+el.dataset.k]; closeSheet(); opt?.run(); },
+  'sheet-close': () => closeSheet(),
+  'pick-jump': el => {
+    if ($('#pick-q').value) { $('#pick-q').value = ''; renderPickList(); }
+    const h = $('#pg-' + el.dataset.k), list = $('#pick-list');
+    if (h) list.scrollTo({ top: h.offsetTop });
   },
   'rest-plus': () => { if (ui.rest) { ui.rest.endAt += 15000; ui.rest.total += 15; renderRest(); } },
   'rest-minus': () => { if (ui.rest) { ui.rest.endAt -= 15000; tickRest(); } },
@@ -565,7 +672,18 @@ const actions = {
     plans.plans = plans.plans.filter(p => p.id !== ui.planEdit.id);
     setPlans(plans); ui.planEdit = null; render(); trySync();
   },
-  'pe-add': () => { ui.planEdit.exercises.push({ name: '', sets: 3, repsMin: 8, repsMax: 12, rest: 90, inc: 2.5, start: null, note: '' }); render(); },
+  'pe-add': () => openPicker('Übung zum Plan hinzufügen', name => {
+    ui.planEdit.exercises.push(planExerciseFor(name)); render();
+    setTimeout(() => document.querySelectorAll('section.ex.edit').item(ui.planEdit.exercises.length - 1)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }),
+  'pe-pick': el => {
+    const i = +el.dataset.i;
+    openPicker('Übung wählen', name => {
+      const e = ui.planEdit.exercises[i], c = catalogEntry(name);
+      ui.planEdit.exercises[i] = { ...e, name, start: null, inc: c ? c.inc : e.inc };
+      render();
+    });
+  },
   'pe-del': el => { ui.planEdit.exercises.splice(+el.dataset.i, 1); render(); },
   'pe-up': el => { const i = +el.dataset.i, x = ui.planEdit.exercises; if (i > 0) { [x[i - 1], x[i]] = [x[i], x[i - 1]]; render(); } },
   'pe-down': el => { const i = +el.dataset.i, x = ui.planEdit.exercises; if (i < x.length - 1) { [x[i + 1], x[i]] = [x[i], x[i + 1]]; render(); } },
@@ -611,6 +729,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('input', e => {
   const t = e.target, d = t.dataset;
+  if (t.id === 'pick-q') return renderPickList();
   if (state.active && ui.tab === 'train') {
     if (d.f === 'wnotes') state.active.notes = t.value;
     else if (d.f === 'notes') state.active.exercises[+d.i].notes = t.value;

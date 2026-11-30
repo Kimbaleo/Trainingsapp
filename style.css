@@ -158,3 +158,27 @@ nav button.on { color: var(--accent); }
 .ex.edit .ex-head .ex-name { flex: 1; }
 .li-row { display: flex; align-items: center; gap: 12px; }
 .li-row span span { color: var(--muted); font-size: 14px; }
+
+/* Übungsauswahl und Abfragen */
+body.sheet-open { overflow: hidden; }
+.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--bg); border-radius: 18px 18px 0 0;
+  max-height: 88vh; display: flex; flex-direction: column; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  max-width: 640px; margin: 0 auto; box-shadow: 0 -8px 30px rgba(0,0,0,.3);
+}
+.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 17px; }
+.pick-list { overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; padding-bottom: 8px; }
+.pick-group { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 6px; position: sticky; top: 0; background: var(--bg); padding: 4px 0; z-index: 1; }
+.pick-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: var(--card); border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; }
+.pick-item span span { color: var(--muted); font-size: 13px; }
+.pick-item .plus { width: 40px; height: 40px; border-radius: 10px; background: var(--accent); color: var(--accent-text); display: grid; place-items: center; font-size: 24px; font-weight: 700; flex-shrink: 0; }
+.sheet.choice { gap: 0; }
+.choice-title { font-size: 18px; margin-top: 4px; }
+.picto-btn { border: 0; background: none; padding: 0; }
+.swapped { margin: 4px 0 0; font-size: 13px; color: var(--accent); font-weight: 600; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex-shrink: 0; border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 6px 12px; font-size: 14px; }
+.pick-list { position: relative; }
+.chips, .sheet > input, .sheet-head { flex-shrink: 0; }
