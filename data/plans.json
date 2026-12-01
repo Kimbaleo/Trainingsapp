@@ -3,46 +3,456 @@
   {
    "id": "A",
    "name": "Tag A",
-   "note": "Ganzkörper, ca. 75 Min.",
+   "note": "Dienstag · Ganzkörper, ca. 75 Min.",
    "exercises": [
-    { "name": "Squat (Barbell)", "sets": 3, "repsMin": 8, "repsMax": 10, "rest": 150, "inc": 5, "start": 20, "note": "Ab Woche 5: 4 × 6–8" },
-    { "name": "Bench Press (Barbell)", "sets": 4, "repsMin": 6, "repsMax": 8, "rest": 150, "inc": 2.5, "start": null, "note": "" },
-    { "name": "Lat Pulldown (Machine)", "sets": 4, "repsMin": 8, "repsMax": 10, "rest": 120, "inc": 2.5, "start": 90, "note": "" },
-    { "name": "Seated Leg Curl (Machine)", "sets": 3, "repsMin": 10, "repsMax": 12, "rest": 90, "inc": 2.5, "start": 52.5, "note": "" },
-    { "name": "Shoulder Press (Dumbbell)", "sets": 3, "repsMin": 8, "repsMax": 10, "rest": 90, "inc": 1, "start": null, "note": "" },
-    { "name": "Lateral Raise (Dumbbell)", "sets": 3, "repsMin": 12, "repsMax": 15, "rest": 60, "inc": 1, "start": null, "note": "" },
-    { "name": "Bicep Curl (Dumbbell)", "sets": 3, "repsMin": 10, "repsMax": 12, "rest": 60, "inc": 1, "start": null, "note": "" },
-    { "name": "Hanging Leg Raise", "sets": 3, "repsMin": 12, "repsMax": 15, "rest": 60, "inc": 0, "start": 0, "note": "" }
+    {
+     "name": "Goblet Squat (Dumbbell)",
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 120,
+     "inc": 2,
+     "start": 16,
+     "note": "Ab Woche 5 Squat (Barbell) 3 × 8–10, Start 20 kg"
+    },
+    {
+     "name": "Bench Press (Barbell)",
+     "sets": 4,
+     "repsMin": 6,
+     "repsMax": 8,
+     "rest": 150,
+     "inc": 2.5,
+     "start": 50,
+     "note": "Gewicht gesamt inkl. Stange"
+    },
+    {
+     "name": "Lat Pulldown (Machine)",
+     "sets": 3,
+     "repsMin": 8,
+     "repsMax": 10,
+     "rest": 120,
+     "inc": 2.5,
+     "start": 90,
+     "note": ""
+    },
+    {
+     "name": "Shoulder Press (Dumbbell)",
+     "sets": 3,
+     "repsMin": 8,
+     "repsMax": 10,
+     "rest": 90,
+     "inc": 1,
+     "start": null,
+     "note": ""
+    },
+    {
+     "name": "Lateral Raise (Dumbbell)",
+     "sets": 4,
+     "repsMin": 12,
+     "repsMax": 15,
+     "rest": 60,
+     "inc": 1,
+     "start": 6,
+     "note": ""
+    },
+    {
+     "name": "Seated Leg Curl (Machine)",
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 90,
+     "inc": 2.5,
+     "start": 52.5,
+     "note": ""
+    },
+    {
+     "name": "Bicep Curl (Dumbbell)",
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 0,
+     "inc": 1,
+     "start": null,
+     "note": "Supersatz 1 mit Triceps Extension, im Wechsel"
+    },
+    {
+     "name": "Triceps Extension (Cable)",
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 60,
+     "inc": 2.5,
+     "start": null,
+     "note": "Supersatz 1 mit Bicep Curl, danach Pause"
+    },
+    {
+     "name": "Hanging Leg Raise",
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15,
+     "rest": 60,
+     "inc": 0,
+     "start": 0,
+     "note": ""
+    }
    ]
   },
   {
    "id": "B",
    "name": "Tag B",
-   "note": "Ganzkörper, ca. 75 Min.",
+   "note": "Donnerstag · Ganzkörper, ca. 75 Min.",
    "exercises": [
-    { "name": "Trap Bar Deadlift", "sets": 3, "repsMin": 6, "repsMax": 8, "rest": 150, "inc": 5, "start": 45, "note": "Alternativ Deadlift (Barbell)" },
-    { "name": "Incline Bench Press (Dumbbell)", "sets": 3, "repsMin": 8, "repsMax": 10, "rest": 120, "inc": 1, "start": null, "note": "" },
-    { "name": "Bent Over One Arm Row (Dumbbell)", "sets": 4, "repsMin": 8, "repsMax": 10, "rest": 90, "inc": 2.5, "start": 22.5, "note": "" },
-    { "name": "Leg Press", "sets": 3, "repsMin": 10, "repsMax": 12, "rest": 120, "inc": 5, "start": 95, "note": "" },
-    { "name": "Face Pull (Cable)", "sets": 3, "repsMin": 15, "repsMax": 15, "rest": 60, "inc": 2.5, "start": 25, "note": "" },
-    { "name": "Lateral Raise (Cable)", "sets": 3, "repsMin": 12, "repsMax": 15, "rest": 60, "inc": 1, "start": null, "note": "" },
-    { "name": "Triceps Pushdown (Cable)", "sets": 3, "repsMin": 10, "repsMax": 12, "rest": 60, "inc": 2.5, "start": null, "note": "" },
-    { "name": "Back Extension", "sets": 2, "repsMin": 10, "repsMax": 12, "rest": 60, "inc": 2.5, "start": 45, "note": "" }
+    {
+     "name": "Trap Bar Deadlift",
+     "sets": 3,
+     "repsMin": 8,
+     "repsMax": 8,
+     "rest": 150,
+     "inc": 5,
+     "start": 40,
+     "note": "Ab Woche 5: 3 × 6–8. Technik zeigen lassen"
+    },
+    {
+     "name": "Incline Bench Press (Dumbbell)",
+     "sets": 4,
+     "repsMin": 8,
+     "repsMax": 10,
+     "rest": 120,
+     "inc": 1,
+     "start": 16,
+     "note": "Gewicht je Hand"
+    },
+    {
+     "name": "Bent Over One Arm Row (Dumbbell)",
+     "sets": 3,
+     "repsMin": 8,
+     "repsMax": 10,
+     "rest": 90,
+     "inc": 2.5,
+     "start": 22.5,
+     "note": ""
+    },
+    {
+     "name": "Leg Press",
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 120,
+     "inc": 5,
+     "start": 95,
+     "note": ""
+    },
+    {
+     "name": "Cable Crossover",
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15,
+     "rest": 0,
+     "inc": 2.5,
+     "start": null,
+     "note": "Supersatz 1 mit Face Pull, im Wechsel"
+    },
+    {
+     "name": "Face Pull (Cable)",
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15,
+     "rest": 60,
+     "inc": 2.5,
+     "start": 25,
+     "note": "Supersatz 1 mit Cable Crossover, danach Pause"
+    },
+    {
+     "name": "Lateral Raise (Cable)",
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15,
+     "rest": 60,
+     "inc": 1,
+     "start": null,
+     "note": ""
+    },
+    {
+     "name": "Hammer Curl (Dumbbell)",
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 0,
+     "inc": 1,
+     "start": null,
+     "note": "Supersatz 2 mit Triceps Pushdown, im Wechsel"
+    },
+    {
+     "name": "Triceps Pushdown (Cable)",
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 60,
+     "inc": 2.5,
+     "start": null,
+     "note": "Supersatz 2 mit Hammer Curl, danach Pause"
+    },
+    {
+     "name": "Back Extension",
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 60,
+     "inc": 2.5,
+     "start": 45,
+     "note": ""
+    }
    ]
   },
   {
    "id": "C",
    "name": "Bonustag C",
-   "note": "Optional, ca. 50 Min., Technogym-Geräte",
+   "note": "Optional am Wochenende (Tag ohne Bergtour) · ca. 50 Min.",
    "exercises": [
-    { "name": "Chest Press (Machine)", "sets": 3, "repsMin": 10, "repsMax": 12, "rest": 90, "inc": 2.5, "start": null, "note": "" },
-    { "name": "Seated Row (Machine)", "sets": 3, "repsMin": 10, "repsMax": 12, "rest": 90, "inc": 2.5, "start": null, "note": "" },
-    { "name": "Leg Extension (Machine)", "sets": 3, "repsMin": 12, "repsMax": 15, "rest": 60, "inc": 2.5, "start": null, "note": "" },
-    { "name": "Lying Leg Curl (Machine)", "sets": 3, "repsMin": 12, "repsMax": 15, "rest": 60, "inc": 2.5, "start": null, "note": "" },
-    { "name": "Reverse Fly (Machine)", "sets": 3, "repsMin": 15, "repsMax": 15, "rest": 60, "inc": 2.5, "start": null, "note": "" },
-    { "name": "Bicep Curl (Cable)", "sets": 2, "repsMin": 12, "repsMax": 15, "rest": 0, "inc": 2.5, "start": null, "note": "Supersatz mit Triceps Pushdown" },
-    { "name": "Triceps Pushdown (Cable)", "sets": 2, "repsMin": 12, "repsMax": 15, "rest": 60, "inc": 2.5, "start": null, "note": "Supersatz mit Bicep Curl" },
-    { "name": "Cable Crunch", "sets": 3, "repsMin": 12, "repsMax": 15, "rest": 60, "inc": 2.5, "start": null, "note": "" }
+    {
+     "name": "Chest Press (Machine)",
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 90,
+     "inc": 2.5,
+     "start": null,
+     "note": ""
+    },
+    {
+     "name": "Pull Up (Assisted)",
+     "sets": 3,
+     "repsMin": 6,
+     "repsMax": 10,
+     "rest": 90,
+     "inc": 0,
+     "start": null,
+     "note": "Gegengewicht so wählen, dass 8 Wdh. sauber gehen; jede Woche etwas weniger Unterstützung"
+    },
+    {
+     "name": "Shoulder Press (Machine)",
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 90,
+     "inc": 2.5,
+     "start": null,
+     "note": ""
+    },
+    {
+     "name": "Reverse Fly (Machine)",
+     "sets": 3,
+     "repsMin": 15,
+     "repsMax": 15,
+     "rest": 60,
+     "inc": 2.5,
+     "start": null,
+     "note": ""
+    },
+    {
+     "name": "Leg Extension (Machine)",
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15,
+     "rest": 0,
+     "inc": 2.5,
+     "start": null,
+     "note": "Supersatz 1 mit Lying Leg Curl, im Wechsel"
+    },
+    {
+     "name": "Lying Leg Curl (Machine)",
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15,
+     "rest": 60,
+     "inc": 2.5,
+     "start": null,
+     "note": "Supersatz 1 mit Leg Extension, danach Pause"
+    },
+    {
+     "name": "Bicep Curl (Cable)",
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15,
+     "rest": 0,
+     "inc": 2.5,
+     "start": null,
+     "note": "Supersatz 2 mit Triceps Pushdown, im Wechsel"
+    },
+    {
+     "name": "Triceps Pushdown (Cable)",
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15,
+     "rest": 60,
+     "inc": 2.5,
+     "start": null,
+     "note": "Supersatz 2 mit Bicep Curl, danach Pause"
+    },
+    {
+     "name": "Cable Crunch",
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15,
+     "rest": 60,
+     "inc": 2.5,
+     "start": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "K1",
+   "name": "Kurz 1",
+   "note": "Statt Tag A, ca. 50 Min. · Supersätze im Wechsel, Pause nach dem Paar",
+   "exercises": [
+    {
+     "name": "Goblet Squat (Dumbbell)",
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 120,
+     "inc": 2,
+     "start": 16,
+     "note": "Ab Woche 5 Squat (Barbell) 3 × 8–10, Start 20 kg"
+    },
+    {
+     "name": "Bench Press (Barbell)",
+     "sets": 3,
+     "repsMin": 6,
+     "repsMax": 8,
+     "rest": 0,
+     "inc": 2.5,
+     "start": 50,
+     "note": "Supersatz 1 mit Lat Pulldown, im Wechsel. Gewicht gesamt inkl. Stange"
+    },
+    {
+     "name": "Lat Pulldown (Machine)",
+     "sets": 3,
+     "repsMin": 8,
+     "repsMax": 10,
+     "rest": 90,
+     "inc": 2.5,
+     "start": 90,
+     "note": "Supersatz 1 mit Bench Press, danach Pause"
+    },
+    {
+     "name": "Lateral Raise (Dumbbell)",
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15,
+     "rest": 0,
+     "inc": 1,
+     "start": 6,
+     "note": "Supersatz 2 mit Leg Curl, im Wechsel"
+    },
+    {
+     "name": "Seated Leg Curl (Machine)",
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 60,
+     "inc": 2.5,
+     "start": 52.5,
+     "note": "Supersatz 2 mit Lateral Raise, danach Pause"
+    },
+    {
+     "name": "Bicep Curl (Dumbbell)",
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 0,
+     "inc": 1,
+     "start": null,
+     "note": "Supersatz 3 mit Triceps Extension, im Wechsel"
+    },
+    {
+     "name": "Triceps Extension (Cable)",
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 60,
+     "inc": 2.5,
+     "start": null,
+     "note": "Supersatz 3 mit Bicep Curl, danach Pause"
+    }
+   ]
+  },
+  {
+   "id": "K2",
+   "name": "Kurz 2",
+   "note": "Statt Tag B, ca. 50 Min. · Supersätze im Wechsel, Pause nach dem Paar",
+   "exercises": [
+    {
+     "name": "Trap Bar Deadlift",
+     "sets": 3,
+     "repsMin": 8,
+     "repsMax": 8,
+     "rest": 120,
+     "inc": 5,
+     "start": 40,
+     "note": "Ab Woche 5: 3 × 6–8"
+    },
+    {
+     "name": "Incline Bench Press (Dumbbell)",
+     "sets": 3,
+     "repsMin": 8,
+     "repsMax": 10,
+     "rest": 0,
+     "inc": 1,
+     "start": 16,
+     "note": "Supersatz 1 mit Rudern, im Wechsel. Gewicht je Hand"
+    },
+    {
+     "name": "Bent Over One Arm Row (Dumbbell)",
+     "sets": 3,
+     "repsMin": 8,
+     "repsMax": 10,
+     "rest": 90,
+     "inc": 2.5,
+     "start": 22.5,
+     "note": "Supersatz 1 mit Schrägbankdrücken, danach Pause"
+    },
+    {
+     "name": "Leg Press",
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 0,
+     "inc": 5,
+     "start": 95,
+     "note": "Supersatz 2 mit Face Pull, im Wechsel"
+    },
+    {
+     "name": "Face Pull (Cable)",
+     "sets": 3,
+     "repsMin": 15,
+     "repsMax": 15,
+     "rest": 60,
+     "inc": 2.5,
+     "start": 25,
+     "note": "Supersatz 2 mit Leg Press, danach Pause"
+    },
+    {
+     "name": "Hammer Curl (Dumbbell)",
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 0,
+     "inc": 1,
+     "start": null,
+     "note": "Supersatz 3 mit Triceps Pushdown, im Wechsel"
+    },
+    {
+     "name": "Triceps Pushdown (Cable)",
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12,
+     "rest": 60,
+     "inc": 2.5,
+     "start": null,
+     "note": "Supersatz 3 mit Hammer Curl, danach Pause"
+    }
    ]
   }
  ]
