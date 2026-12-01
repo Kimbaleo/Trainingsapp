@@ -124,41 +124,71 @@ function cancelWorkout() {
 
 // Pausentimer
 let restTimer = null, audioCtx = null;
+function saveRest() { if (state.active) { state.active.rest = ui.rest; persist('active'); } }
 function startRest(sec) {
   if (!sec) return;
+  ui.restDone = null;
   ui.rest = { endAt: Date.now() + sec * 1000, total: sec };
+  saveRest();
   try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
   clearInterval(restTimer);
   restTimer = setInterval(tickRest, 250);
   tickRest();
 }
-function stopRest() { clearInterval(restTimer); ui.rest = null; renderRest(); }
+function stopRest() { clearInterval(restTimer); ui.rest = null; ui.restDone = null; saveRest(); renderRest(); }
 function tickRest() {
   if (!ui.rest) return;
   const left = (ui.rest.endAt - Date.now()) / 1000;
-  if (left <= 0) {
-    beep(); navigator.vibrate?.([200, 100, 200]);
-    stopRest(); return;
-  }
+  if (left <= 0) return restDone(-left);
   renderRest();
+}
+// Pause abgelaufen: Ton, Vibration und Hinweis, auch wenn die App erst später wieder geöffnet wird.
+function restDone(lateSec = 0) {
+  clearInterval(restTimer);
+  ui.rest = null; saveRest();
+  ui.restDone = { late: lateSec > 3 ? Math.round(lateSec) : 0 };
+  try { audioCtx?.resume(); } catch {}
+  beep(); navigator.vibrate?.([200, 100, 200, 100, 200]);
+  renderRest();
+  clearTimeout(restDone.t);
+  restDone.t = setTimeout(() => { ui.restDone = null; renderRest(); }, 10000);
+}
+// Nach dem Zurückkehren in die App oder einem Neustart den gespeicherten Timer fortsetzen.
+function resumeRest() {
+  const r = state.active?.rest;
+  if (!r) return;
+  const left = (r.endAt - Date.now()) / 1000;
+  if (left > 0) {
+    ui.rest = r; clearInterval(restTimer); restTimer = setInterval(tickRest, 250); tickRest();
+  } else if (-left < 15 * 60) restDone(-left);
+  else { ui.rest = null; saveRest(); }
 }
 function beep() {
   if (!audioCtx) return;
   try {
-    for (const t of [0, 0.25]) {
+    for (const t of [0, 0.3, 0.6]) {
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
-      g.gain.setValueAtTime(0.3, audioCtx.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.2);
-      o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.2);
+      g.gain.setValueAtTime(0.4, audioCtx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.25);
+      o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.25);
     }
   } catch {}
 }
 function renderRest() {
   const el = $('#rest');
+  el.classList.toggle('over', !!ui.restDone);
+  if (ui.restDone) {
+    el.hidden = false;
+    el.querySelector('.rest-label').textContent = 'Pause';
+    el.querySelector('.rest-time').textContent = ui.restDone.late ? `vorbei (seit ${fmtRest(ui.restDone.late)})` : 'vorbei';
+    el.querySelector('.rest-bar').style.width = '0%';
+    return;
+  }
   if (!ui.rest) { el.hidden = true; return; }
   const left = Math.max(0, (ui.rest.endAt - Date.now()) / 1000);
   el.hidden = false;
+  el.querySelector('.rest-label').textContent = 'Pause';
   el.querySelector('.rest-time').textContent = fmtRest(Math.ceil(left));
   el.querySelector('.rest-bar').style.width = `${(left / ui.rest.total) * 100}%`;
 }
@@ -663,8 +693,8 @@ const actions = {
     const h = $('#pg-' + el.dataset.k), list = $('#pick-list');
     if (h) list.scrollTo({ top: h.offsetTop });
   },
-  'rest-plus': () => { if (ui.rest) { ui.rest.endAt += 15000; ui.rest.total += 15; renderRest(); } },
-  'rest-minus': () => { if (ui.rest) { ui.rest.endAt -= 15000; tickRest(); } },
+  'rest-plus': () => { if (ui.rest) { ui.rest.endAt += 15000; ui.rest.total += 15; saveRest(); renderRest(); } },
+  'rest-minus': () => { if (ui.rest) { ui.rest.endAt -= 15000; saveRest(); tickRest(); } },
   'rest-skip': stopRest,
 
   'plan-edit': el => { ui.planEdit = clone(state.plans.plans.find(p => p.id === el.dataset.id)); render(); },
@@ -785,7 +815,7 @@ document.addEventListener('focusin', e => { if (e.target.matches('.set-row input
 window.addEventListener('online', () => trySync());
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
-    if (state.active) wakeLock(true);
+    if (state.active) { wakeLock(true); resumeRest(); }
     if (pendingCount()) trySync();
   }
 });
@@ -798,6 +828,7 @@ document.addEventListener('visibilitychange', () => {
   await loadDefaultPlans();
   if (state.active) wakeLock(true);
   render();
+  resumeRest();
   trySync();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 })();

@@ -199,3 +199,6 @@ main {
   padding-bottom: 110px;
 }
 nav { position: static; flex-shrink: 0; }
+.rest.over { background: var(--accent); color: var(--accent-text); }
+.rest.over .rest-time { font-size: 20px; }
+.rest.over button[data-action="rest-minus"], .rest.over button[data-action="rest-plus"] { display: none; }
