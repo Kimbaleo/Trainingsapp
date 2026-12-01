@@ -12,8 +12,9 @@
      "repsMax": 12,
      "rest": 120,
      "inc": 2,
-     "start": 16,
-     "note": "Ab Woche 5 Squat (Barbell) 3 × 8–10, Start 20 kg"
+     "start": 18,
+     "note": "Ab Woche 5 Squat (Barbell) 3 × 8–10, Start 20 kg",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Bench Press (Barbell)",
@@ -22,28 +23,31 @@
      "repsMax": 8,
      "rest": 150,
      "inc": 2.5,
-     "start": 50,
-     "note": "Gewicht gesamt inkl. Stange"
+     "start": 40,
+     "note": "Gewicht gesamt inkl. Stange",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
-     "name": "Lat Pulldown (Machine)",
+     "name": "Pull Up (Assisted)",
      "sets": 3,
      "repsMin": 8,
      "repsMax": 10,
      "rest": 120,
      "inc": 2.5,
-     "start": 90,
-     "note": ""
+     "start": 40,
+     "note": "Gewicht = Unterstützung, weniger ist schwerer",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
-     "name": "Shoulder Press (Dumbbell)",
+     "name": "Shoulder Press (Machine)",
      "sets": 3,
      "repsMin": 8,
      "repsMax": 10,
      "rest": 90,
-     "inc": 1,
-     "start": null,
-     "note": ""
+     "inc": 2.5,
+     "start": 15,
+     "note": "",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Lateral Raise (Dumbbell)",
@@ -52,8 +56,9 @@
      "repsMax": 15,
      "rest": 60,
      "inc": 1,
-     "start": 6,
-     "note": ""
+     "start": 4,
+     "note": "",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Seated Leg Curl (Machine)",
@@ -63,7 +68,8 @@
      "rest": 90,
      "inc": 2.5,
      "start": 52.5,
-     "note": ""
+     "note": "",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Bicep Curl (Dumbbell)",
@@ -72,8 +78,9 @@
      "repsMax": 12,
      "rest": 0,
      "inc": 1,
-     "start": null,
-     "note": "Supersatz 1 mit Triceps Extension, im Wechsel"
+     "start": 7,
+     "note": "Supersatz 1 mit Triceps Extension, im Wechsel. 7–8 kg",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Triceps Extension (Cable)",
@@ -82,8 +89,9 @@
      "repsMax": 12,
      "rest": 60,
      "inc": 2.5,
-     "start": null,
-     "note": "Supersatz 1 mit Bicep Curl, danach Pause"
+     "start": 20,
+     "note": "Supersatz 1 mit Bicep Curl, danach Pause",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Hanging Leg Raise",
@@ -225,9 +233,10 @@
      "repsMin": 6,
      "repsMax": 10,
      "rest": 90,
-     "inc": 0,
-     "start": null,
-     "note": "Gegengewicht so wählen, dass 8 Wdh. sauber gehen; jede Woche etwas weniger Unterstützung"
+     "inc": 2.5,
+     "start": 40,
+     "note": "Gegengewicht so wählen, dass 8 Wdh. sauber gehen; jede Woche etwas weniger Unterstützung",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Shoulder Press (Machine)",
@@ -313,8 +322,9 @@
      "repsMax": 12,
      "rest": 120,
      "inc": 2,
-     "start": 16,
-     "note": "Ab Woche 5 Squat (Barbell) 3 × 8–10, Start 20 kg"
+     "start": 18,
+     "note": "Ab Woche 5 Squat (Barbell) 3 × 8–10, Start 20 kg",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Bench Press (Barbell)",
@@ -323,18 +333,20 @@
      "repsMax": 8,
      "rest": 0,
      "inc": 2.5,
-     "start": 50,
-     "note": "Supersatz 1 mit Lat Pulldown, im Wechsel. Gewicht gesamt inkl. Stange"
+     "start": 40,
+     "note": "Supersatz 1 mit Pull Up (Assisted), im Wechsel. Gewicht gesamt inkl. Stange",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
-     "name": "Lat Pulldown (Machine)",
+     "name": "Pull Up (Assisted)",
      "sets": 3,
      "repsMin": 8,
      "repsMax": 10,
      "rest": 90,
      "inc": 2.5,
-     "start": 90,
-     "note": "Supersatz 1 mit Bench Press, danach Pause"
+     "start": 40,
+     "note": "Supersatz 1 mit Bench Press, danach Pause",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Lateral Raise (Dumbbell)",
@@ -343,8 +355,9 @@
      "repsMax": 15,
      "rest": 0,
      "inc": 1,
-     "start": 6,
-     "note": "Supersatz 2 mit Leg Curl, im Wechsel"
+     "start": 4,
+     "note": "Supersatz 2 mit Leg Curl, im Wechsel",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Seated Leg Curl (Machine)",
@@ -354,7 +367,8 @@
      "rest": 60,
      "inc": 2.5,
      "start": 52.5,
-     "note": "Supersatz 2 mit Lateral Raise, danach Pause"
+     "note": "Supersatz 2 mit Lateral Raise, danach Pause",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Bicep Curl (Dumbbell)",
@@ -363,8 +377,9 @@
      "repsMax": 12,
      "rest": 0,
      "inc": 1,
-     "start": null,
-     "note": "Supersatz 3 mit Triceps Extension, im Wechsel"
+     "start": 7,
+     "note": "Supersatz 3 mit Triceps Extension, im Wechsel. 7–8 kg",
+     "startFrom": "2026-12-01T20:00:00"
     },
     {
      "name": "Triceps Extension (Cable)",
@@ -373,8 +388,9 @@
      "repsMax": 12,
      "rest": 60,
      "inc": 2.5,
-     "start": null,
-     "note": "Supersatz 3 mit Bicep Curl, danach Pause"
+     "start": 20,
+     "note": "Supersatz 3 mit Bicep Curl, danach Pause",
+     "startFrom": "2026-12-01T20:00:00"
     }
    ]
   },

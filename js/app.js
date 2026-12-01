@@ -37,21 +37,34 @@ function lastPerformance(name, excludeId) {
   for (const w of workoutList()) {
     if (w.id === excludeId) continue;
     const ex = w.exercises.find(e => e.name === name && working(e.sets).length);
-    if (ex) return { date: w.start, sets: working(ex.sets) };
+    if (ex) return { date: w.start, source: w.source, sets: working(ex.sets) };
   }
   return null;
 }
 
+// Arbeitsgewicht des letzten Trainings: das am häufigsten genutzte Gewicht, bei Gleichstand das zuletzt genutzte.
+function workWeight(sets) {
+  const count = new Map();
+  for (const s of sets) count.set(s.w, (count.get(s.w) || 0) + 1);
+  const max = Math.max(...count.values());
+  return [...sets].reverse().find(s => count.get(s.w) === max).w;
+}
+
 function suggest(pe) {
   const last = lastPerformance(pe.name);
-  if (!last) return { w: pe.start ?? '', hint: pe.start != null ? 'Startgewicht aus dem Plan' : 'Noch keine Daten', last: null, up: false };
-  const top = Math.max(...last.sets.map(s => s.w));
-  const topSets = last.sets.filter(s => s.w === top);
-  const allHit = topSets.length >= pe.sets && topSets.every(s => s.r >= pe.repsMax);
-  // Liegt das Startgewicht im Plan höher als zuletzt, gilt der Plan (z. B. nach einer Planumstellung).
-  if (pe.start != null && pe.start > top + (allHit ? pe.inc || 0 : 0)) return { w: pe.start, hint: 'Startgewicht aus dem Plan', last, up: pe.start > top };
-  if (allHit && pe.inc) return { w: +(top + pe.inc).toFixed(2), hint: `Alle Sätze geschafft: +${kg(pe.inc)} kg`, last, up: true };
-  return { w: top, hint: allHit ? 'Ziel erreicht' : `Gewicht halten, Ziel ${pe.repsMax} Wdh. in allen Sätzen`, last, up: false };
+  const assisted = /assist/i.test(pe.name); // Gewicht = Unterstützung: weniger ist schwerer
+  // Startgewicht aus dem Plan gilt, solange es keine App-Einträge seit dem Festlegen gibt.
+  const useStart = pe.start != null && (!last || last.source === 'strong' || (pe.startFrom && last.date < pe.startFrom));
+  if (useStart) return { w: pe.start, hint: 'Startgewicht aus dem Plan', last, up: false };
+  if (!last) return { w: '', hint: 'Noch keine Daten', last: null, up: false };
+  const base = workWeight(last.sets);
+  const atBase = last.sets.filter(s => s.w === base);
+  const allHit = atBase.length >= pe.sets && atBase.every(s => s.r >= pe.repsMax);
+  if (allHit && pe.inc) {
+    const w = +(assisted ? Math.max(0, base - pe.inc) : base + pe.inc).toFixed(2);
+    return { w, hint: assisted ? `Alle Sätze geschafft: ${kg(pe.inc)} kg weniger Unterstützung` : `Alle Sätze geschafft: +${kg(pe.inc)} kg`, last, up: true };
+  }
+  return { w: base, hint: allHit ? 'Ziel erreicht' : `Gewicht halten, Ziel ${pe.repsMax} Wdh. in allen Sätzen`, last, up: false };
 }
 
 function exerciseNames() {
@@ -712,6 +725,12 @@ const actions = {
       e.start = num(e.start);
     }
     const isNew = p.isNew; delete p.isNew;
+    // Geändertes Startgewicht gilt ab jetzt, auch wenn es schon Einträge gibt.
+    const old = isNew ? null : state.plans.plans.find(x => x.id === p.id);
+    for (const e of p.exercises) {
+      const o = old?.exercises.find(x => x.name === e.name);
+      if (e.start != null && (!o || o.start !== e.start)) e.startFrom = now();
+    }
     const plans = clone(state.plans);
     if (isNew) plans.plans.push(p); else plans.plans[plans.plans.findIndex(x => x.id === p.id)] = p;
     setPlans(plans);
