@@ -202,3 +202,12 @@ nav { position: static; flex-shrink: 0; }
 .rest.over { background: var(--accent); color: var(--accent-text); }
 .rest.over .rest-time { font-size: 20px; }
 .rest.over button[data-action="rest-minus"], .rest.over button[data-action="rest-plus"] { display: none; }
+
+/* Tipps fürs nächste Training */
+.tips { background: var(--card); border-left: 4px solid var(--accent); border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; }
+.list .tips { margin: -4px 0 4px; }
+.tips summary { font-weight: 600; font-size: 15px; cursor: pointer; }
+.tips-date { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 8px; }
+.tips ul { margin: 8px 0 2px; padding-left: 20px; font-size: 14px; line-height: 1.45; }
+.tips li + li { margin-top: 3px; }
+label.block .sub { display: inline; font-size: 12px; margin: 0; }

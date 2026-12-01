@@ -394,6 +394,15 @@ function viewTrain() {
     </div>`;
 }
 
+// Tipps fürs nächste Training: Stichpunkte pro Plan (plans.json: tips, tipsDate).
+function tipsBox(plan, open = true) {
+  if (!plan?.tips?.length) return '';
+  return `<details class="tips"${open ? ' open' : ''}>
+    <summary>💡 Tipps fürs nächste Training${plan.tipsDate ? `<span class="tips-date">${fmtShort(plan.tipsDate)}</span>` : ''}</summary>
+    <ul>${plan.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+  </details>`;
+}
+
 function viewActive() {
   const a = state.active;
   return `
@@ -401,6 +410,7 @@ function viewActive() {
       <div><h1>${esc(a.name)}</h1><span class="sub" id="clock"></span></div>
       <button class="btn primary" data-action="finish">Fertig</button>
     </div>
+    ${tipsBox(state.plans?.plans?.find(p => p.id === a.plan))}
     ${(ss => a.exercises.map((e, i) => `
       ${ssHead(ss[i])}<section class="ex ${ssClass(ss[i])}">
         <div class="ex-head">
@@ -449,7 +459,7 @@ function viewPlans() {
         <button class="list-item" data-action="plan-edit" data-id="${esc(p.id)}">
           <strong>${esc(p.name)}</strong>
           <span>${p.exercises.map(e => esc(e.name)).join(', ')}</span>
-        </button>`).join('')}
+        </button>${tipsBox(p, false)}`).join('')}
     </div>
     <button class="btn wide" data-action="plan-new">+ Neuer Plan</button>`;
 }
@@ -465,6 +475,9 @@ function viewPlanEdit() {
     </div>
     <label class="block">Name<input data-pp="name" value="${esc(p.name)}"></label>
     <label class="block">Beschreibung<input data-pp="note" value="${esc(p.note)}"></label>
+    <label class="block">Tipps fürs nächste Training <span class="sub">(ein Tipp pro Zeile)</span>
+      <textarea data-pp="tipsText" rows="5" placeholder="z. B. Bankdrücken +2,5 kg">${esc(p.tipsText ?? '')}</textarea>
+    </label>
     <datalist id="ex-names">${exerciseNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     ${(ss => p.exercises.map((e, i) => `
       ${ssHead(ss[i])}<section class="ex edit ${ssClass(ss[i])}">
@@ -710,7 +723,11 @@ const actions = {
   'rest-minus': () => { if (ui.rest) { ui.rest.endAt -= 15000; saveRest(); tickRest(); } },
   'rest-skip': stopRest,
 
-  'plan-edit': el => { ui.planEdit = clone(state.plans.plans.find(p => p.id === el.dataset.id)); render(); },
+  'plan-edit': el => {
+    const p = clone(state.plans.plans.find(p => p.id === el.dataset.id));
+    p.tipsText = (p.tips || []).join('\n');
+    ui.planEdit = p; render();
+  },
   'plan-new': () => { ui.planEdit = { id: 'P' + Date.now().toString(36), name: 'Neuer Plan', note: '', exercises: [], isNew: true }; render(); },
   'plan-cancel': () => { ui.planEdit = null; render(); },
   'plan-save': () => {
@@ -725,6 +742,13 @@ const actions = {
       e.start = num(e.start);
     }
     const isNew = p.isNew; delete p.isNew;
+    if (p.tipsText != null) {
+      const tips = p.tipsText.split('\n').map(t => t.replace(/^[-•*\s]+/, '').trim()).filter(Boolean);
+      const before = (p.tips || []).join('\n');
+      if (tips.length) p.tips = tips; else delete p.tips;
+      if (!tips.length) delete p.tipsDate; else if (tips.join('\n') !== before) p.tipsDate = now();
+      delete p.tipsText;
+    }
     // Geändertes Startgewicht gilt ab jetzt, auch wenn es schon Einträge gibt.
     const old = isNew ? null : state.plans.plans.find(x => x.id === p.id);
     for (const e of p.exercises) {
