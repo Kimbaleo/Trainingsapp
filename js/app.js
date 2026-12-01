@@ -260,6 +260,22 @@ function renderSheet() {
   }
 }
 
+
+// ---------- Supersätze: Übung mit Pause 0 bildet mit der nächsten ein Paar ----------
+function supersets(list, restOf) {
+  const out = []; let n = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (out[i]) continue;
+    if (restOf(list[i]) === 0 && i + 1 < list.length) {
+      n++; out[i] = { n, pos: 1 }; out[i + 1] = { n, pos: 2 };
+    }
+  }
+  return out;
+}
+const ssClass = s => s ? `ss ss-${s.pos}` : '';
+const ssHead = s => s?.pos === 1 ? `<div class="ss-label"><span>Supersatz ${s.n}</span> im Wechsel: je 1 Satz, dann Pause</div>` : '';
+const shortName = n => n.replace(/\s*\(.*\)$/, '');
+
 // ---------- Sync ----------
 async function trySync(manual = false) {
   if (!gh().configured) { if (manual) toast('Erst GitHub in den Einstellungen verbinden'); renderHeader(); return; }
@@ -341,8 +357,8 @@ function viewActive() {
       <div><h1>${esc(a.name)}</h1><span class="sub" id="clock"></span></div>
       <button class="btn primary" data-action="finish">Fertig</button>
     </div>
-    ${a.exercises.map((e, i) => `
-      <section class="ex">
+    ${(ss => a.exercises.map((e, i) => `
+      ${ssHead(ss[i])}<section class="ex ${ssClass(ss[i])}">
         <div class="ex-head">
           <div class="ex-title">${picto(e.name)}<h2>${esc(e.name)}</h2></div>
           <div class="ex-tools">
@@ -352,7 +368,7 @@ function viewActive() {
           </div>
         </div>
         ${e.replaces ? `<p class="swapped">Ersetzt ${esc(e.replaces)}${e.swapPermanent ? ', dauerhaft im Plan' : ', nur heute'}</p>` : ''}
-        ${e.target ? `<p class="target">${e.target.sets} × ${range(e.target.repsMin, e.target.repsMax)} · Pause ${fmtRest(e.target.rest)}${e.target.note ? ' · ' + esc(e.target.note) : ''}</p>` : ''}
+        ${e.target ? `<p class="target">${e.target.sets} × ${range(e.target.repsMin, e.target.repsMax)} · ${ss[i]?.pos === 1 ? `keine Pause, direkt weiter zu ${esc(shortName(a.exercises[i + 1].name))}` : `Pause ${fmtRest(e.target.rest)}${ss[i] ? ' nach dem Paar' : ''}`}${e.target.note && !/^Supersatz/.test(e.target.note) ? ' · ' + esc(e.target.note) : ''}</p>` : ''}
         ${e.lastText ? `<p class="last">Letztes Mal ${esc(e.lastText)}</p>` : ''}
         ${e.hint ? `<p class="hint ${e.up ? 'up' : ''}">${esc(e.hint)}</p>` : ''}
         <div class="sets">
@@ -370,7 +386,7 @@ function viewActive() {
           ${e.sets.length > 1 ? `<button class="btn small ghost" data-action="set-del" data-i="${i}">− Satz</button>` : ''}
           <input class="note" data-i="${i}" data-f="notes" value="${esc(e.notes)}" placeholder="Notiz">
         </div>
-      </section>`).join('')}
+      </section>`).join(''))(supersets(a.exercises, x => x.target?.rest))}
     <button class="btn wide" data-action="ex-add">+ Übung hinzufügen</button>
     <label class="block">Notiz zum Training
       <textarea data-f="wnotes" rows="2">${esc(a.notes)}</textarea>
@@ -406,8 +422,8 @@ function viewPlanEdit() {
     <label class="block">Name<input data-pp="name" value="${esc(p.name)}"></label>
     <label class="block">Beschreibung<input data-pp="note" value="${esc(p.note)}"></label>
     <datalist id="ex-names">${exerciseNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-    ${p.exercises.map((e, i) => `
-      <section class="ex edit">
+    ${(ss => p.exercises.map((e, i) => `
+      ${ssHead(ss[i])}<section class="ex edit ${ssClass(ss[i])}">
         <div class="ex-head">
           <button class="picto-btn" data-action="pe-pick" data-i="${i}" aria-label="Übung aus Liste wählen">${picto(e.name, 'picto sm')}</button>
           <input class="ex-name" list="ex-names" data-pe="${i}" data-f="name" value="${esc(e.name)}" placeholder="Übung" aria-label="Übungsname">
@@ -426,7 +442,7 @@ function viewPlanEdit() {
           ${field(i, 'start', 'Startgewicht', 'decimal')}
         </div>
         <input class="note" data-pe="${i}" data-f="note" value="${esc(e.note)}" placeholder="Hinweis (optional)">
-      </section>`).join('')}
+      </section>`).join(''))(supersets(p.exercises, x => num(x.rest)))}
     <button class="btn wide" data-action="pe-add">+ Übung</button>
     <div class="row spread">
       <button class="btn ghost" data-action="plan-cancel">Abbrechen</button>
@@ -592,8 +608,13 @@ const actions = {
       s.done = true;
       // Gewicht in die folgenden, noch offenen Sätze übernehmen
       for (const n of e.sets.slice(+el.dataset.j + 1)) if (!n.done) n.w = s.w;
-      const isSuperset = e.target && e.target.rest === 0;
-      if (!isSuperset) startRest(e.target?.rest ?? 90);
+      const ss = supersets(state.active.exercises, x => x.target?.rest)[+el.dataset.i];
+      if (ss?.pos === 1) {
+        persist('active'); render();
+        document.querySelectorAll('main section.ex').item(+el.dataset.i + 1)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      startRest(e.target?.rest ?? 90);
     } else s.done = false;
     persist('active'); render();
   },
