@@ -7,6 +7,7 @@ import { picto } from './pictos.js';
 import { CATALOG, catalogEntry } from './catalog.js';
 
 // ---------- Helfer ----------
+const toTop = () => document.getElementById('main')?.scrollTo(0, 0);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const kg = n => (n == null || n === '' || isNaN(n)) ? '' : (+n).toLocaleString('de-DE', { maximumFractionDigits: 2 });
@@ -87,7 +88,7 @@ function startWorkout(planId) {
   persist('active');
   wakeLock(true);
   render();
-  scrollTo(0, 0);
+  toTop();
 }
 
 async function finishWorkout() {
@@ -710,8 +711,8 @@ const actions = {
   'pe-down': el => { const i = +el.dataset.i, x = ui.planEdit.exercises; if (i < x.length - 1) { [x[i + 1], x[i]] = [x[i], x[i + 1]]; render(); } },
 
   'hist-mode': el => { ui.histMode = el.dataset.m; render(); },
-  workout: el => { ui.detail = el.dataset.id; render(); scrollTo(0, 0); },
-  exercise: el => { ui.exercise = el.dataset.name; ui.detail = null; render(); scrollTo(0, 0); },
+  workout: el => { ui.detail = el.dataset.id; render(); toTop(); },
+  exercise: el => { ui.exercise = el.dataset.name; ui.detail = null; render(); toTop(); },
   back: () => { if (ui.exercise) ui.exercise = null; else ui.detail = null; render(); },
   'workout-del': el => {
     if (!confirm('Diese Einheit wirklich löschen?')) return;
@@ -741,7 +742,7 @@ document.addEventListener('click', e => {
   if (nav) {
     ui.tab = nav.dataset.tab; ui.detail = null; ui.exercise = null;
     if (ui.tab !== 'plans') ui.planEdit = null;
-    render(); scrollTo(0, 0); return;
+    render(); toTop(); return;
   }
   if (e.target.closest('#sync')) return trySync(true);
   const el = e.target.closest('[data-action]');

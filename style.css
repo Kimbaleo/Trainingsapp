@@ -189,3 +189,13 @@ body.sheet-open { overflow: hidden; }
 .ex.ss { border-left: 5px solid var(--accent); }
 .ex.ss-1 { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .ex.ss-2 { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; border-top: 1px dashed var(--line); }
+
+/* Festes Layout: nur der Inhalt scrollt, Kopf und untere Leiste bleiben stehen */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-bottom: 0; }
+header { position: static; flex-shrink: 0; }
+main {
+  flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding-bottom: 110px;
+}
+nav { position: static; flex-shrink: 0; }
