@@ -119,7 +119,7 @@ label.block input, label.block textarea { margin-top: 4px; }
 .k2 { background: var(--muted); margin-left: 10px; }
 
 nav {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr);
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 6; display: grid; grid-template-columns: repeat(5, 1fr);
   background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
 }
 nav button { border: 0; background: none; padding: 8px 0 6px; display: grid; gap: 1px; font-size: 11px; color: var(--muted); justify-items: center; }
@@ -211,3 +211,75 @@ nav { position: static; flex-shrink: 0; }
 .tips ul { margin: 8px 0 2px; padding-left: 20px; font-size: 14px; line-height: 1.45; }
 .tips li + li { margin-top: 3px; }
 label.block .sub { display: inline; font-size: 12px; margin: 0; }
+
+/* Ernährung */
+.nav-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.day-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 4px; }
+.day-title { border: 0; background: none; font-size: 20px; font-weight: 700; padding: 6px; }
+.icon.big { font-size: 26px; width: 44px; height: 44px; color: var(--accent); }
+.icon:disabled { opacity: .25; }
+.seg3 { grid-template-columns: 1fr 1fr 1fr; }
+.seg3 button { font-size: 14px; padding: 8px 2px; }
+.nsum { display: grid; gap: 9px; }
+.kcal-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.kcal-big { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.kcal-big.warn { color: var(--warn); }
+.nbar-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.nbar-top strong { color: var(--text); }
+.nbar-track { height: 8px; border-radius: 99px; background: var(--input); overflow: hidden; margin-top: 3px; }
+.nbar-track div { height: 100%; border-radius: 99px; background: var(--accent); transition: width .3s; }
+.nbar-track.kcal { height: 12px; }
+.nbar.ok .nbar-track div, .nbar-track.ok div { background: var(--ok); }
+.nbar.over .nbar-track div, .nbar-track.over div { background: var(--warn); }
+.nbar.over .nbar-top strong { color: var(--warn); }
+.add-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+.add-btn {
+  display: grid; justify-items: center; gap: 4px; border: 0; background: var(--card); border-radius: var(--radius);
+  padding: 12px 4px 10px; font-weight: 600; font-size: 14px; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.06); cursor: pointer;
+}
+.add-btn span { font-size: 24px; }
+.meal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.meal-head .sub { margin: 0; }
+.food-row {
+  display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; border: 0; background: none;
+  border-top: 1px solid var(--line); padding: 9px 0; margin-top: 6px;
+}
+.food-row + .food-row { margin-top: 0; }
+.fr-name, .fr-val { display: grid; gap: 1px; }
+.fr-val { text-align: right; flex-shrink: 0; font-weight: 600; }
+.fr-name span, .fr-val span { color: var(--muted); font-size: 13px; font-weight: 400; }
+.meal-tools { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.meal-warn { font-size: 12px; color: var(--warn); font-weight: 600; }
+.review-box ul { margin: 8px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.45; }
+.review-box li + li { margin-top: 5px; }
+.review-box ul.good li::marker { content: '✓  '; color: var(--ok); }
+.review-box ul.tipps li::marker { content: '→  '; color: var(--accent); }
+.ai-box { margin-top: 12px; border-left: 4px solid var(--accent); padding: 6px 0 2px 12px; }
+.kweek { height: 110px; }
+.kweek .wk { border: 0; background: none; padding: 0; }
+.kweek .wk-bar.over { background: var(--warn); }
+.kweek .on { color: var(--accent); font-weight: 700; }
+.cat-dot { width: 10px; height: 10px; border-radius: 99px; background: var(--muted); flex-shrink: 0; }
+.c-gemuese { background: #2f9e44; } .c-obst { background: #e8590c; } .c-milch, .c-ei { background: #74c0fc; } .c-fleisch, .c-fisch { background: #c92a2a; }
+.c-huelsen { background: #8f6b2e; } .c-getreide, .c-brot { background: #e0a526; } .c-alkohol, .c-suess, .c-snack { background: #ae3ec9; }
+.sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+.chip { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 8px 12px; font-size: 14px; margin: 0 6px 6px 0; }
+.chip span { color: var(--muted); font-size: 12px; }
+.chip.on, .chips button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.chip.on span { color: inherit; opacity: .8; }
+.portions, .amount-row { display: flex; flex-wrap: wrap; margin-top: 8px; }
+.meal-chips { flex-shrink: 0; padding-top: 0; }
+.rv-row { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 12px; padding: 6px 6px 6px 12px; margin-bottom: 6px; }
+.rv-row.bad { border: 1px dashed var(--warn); }
+.rv-name { flex: 1; min-width: 0; display: grid; text-align: left; border: 0; background: none; padding: 4px 0; font-weight: 600; }
+.rv-name span { color: var(--muted); font-size: 13px; font-weight: 400; }
+.rv-g { display: flex; align-items: center; gap: 4px; width: 92px; flex-shrink: 0; }
+.rv-g input { text-align: right; padding: 8px; }
+.rv-img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; margin-bottom: 6px; }
+.tpl-row { display: flex; align-items: center; gap: 4px; }
+.tpl-row .pick-item { flex: 1; }
+.busy { display: grid; justify-items: center; gap: 12px; padding: 24px 8px; text-align: center; }
+.spinner { width: 36px; height: 36px; border-radius: 99px; border: 4px solid var(--input); border-top-color: var(--accent); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.grid.two { grid-template-columns: 2fr 1fr; }
+.sheet textarea { margin-top: 4px; }
