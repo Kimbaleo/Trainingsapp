@@ -5,6 +5,8 @@ import {
 import { strongToWorkouts } from './strong.js';
 import { picto } from './pictos.js';
 import { CATALOG, catalogEntry } from './catalog.js';
+import { initEssen, viewEssen, viewNutritionSettings, essenActions, essenInput, essenChange } from './essen.js';
+import { exportNutrition } from './nutrition.js';
 
 // ---------- Helfer ----------
 const toTop = () => document.getElementById('main')?.scrollTo(0, 0);
@@ -351,7 +353,9 @@ function render() {
   renderHeader();
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
   const main = $('#main');
-  const views = { train: viewTrain, plans: viewPlans, history: viewHistory, settings: viewSettings };
+  const views = { train: viewTrain, essen: viewEssen, plans: viewPlans, history: viewHistory, settings: viewSettings };
+  $('.brand').textContent = ui.tab === 'essen' ? 'Ernährung' : 'Training';
+  try { localStorage.setItem('trainingsapp.v1.tab', ui.tab); } catch {}
   main.innerHTML = views[ui.tab]();
   renderRest();
   if (ui.tab === 'train' && state.active) startClock();
@@ -640,6 +644,7 @@ function viewSettings() {
       <p class="sub">${state.meta.lastSync ? 'Zuletzt abgeglichen: ' + new Date(state.meta.lastSync).toLocaleString('de-DE') : 'Noch nicht abgeglichen.'}
       ${state.meta.lastError ? `<br><span class="warn">Fehler: ${esc(state.meta.lastError)}</span>` : ''}</p>
     </section>
+    ${viewNutritionSettings()}
     <section class="ex">
       <h2>Strong-Import</h2>
       <p class="sub">In Strong: Einstellungen › Daten exportieren. Die CSV hier auswählen. Bereits importierte Einheiten werden übersprungen.</p>
@@ -803,12 +808,14 @@ const actions = {
   },
   sync: () => trySync(true),
   export: () => {
-    const blob = new Blob([JSON.stringify({ plans: state.plans, workouts: workoutList() }, null, 1)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ plans: state.plans, workouts: workoutList(), nutrition: exportNutrition() }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `training-export-${now().slice(0, 10)}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   },
 };
+
+Object.assign(actions, essenActions);
 
 document.addEventListener('click', e => {
   const nav = e.target.closest('nav button');
@@ -825,6 +832,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target, d = t.dataset;
   if (t.id === 'pick-q') return renderPickList();
+  if (essenInput(e)) return;
   if (state.active && ui.tab === 'train') {
     if (d.f === 'wnotes') state.active.notes = t.value;
     else if (d.f === 'notes') state.active.exercises[+d.i].notes = t.value;
@@ -841,6 +849,7 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('change', async e => {
+  if (await essenChange(e)) return;
   if (e.target.id !== 's-import') return;
   const file = e.target.files[0];
   if (!file) return;
@@ -868,6 +877,8 @@ document.addEventListener('visibilitychange', () => {
   if (!state.settings.owner && !state.settings.repo) {
     state.settings = { owner: 'Kimbaleo', repo: 'Trainingsdaten', branch: 'main', token: '' };
   }
+  initEssen({ render, toast, trySync, goSettings: () => { ui.tab = 'settings'; render(); toTop(); } });
+  try { const t = localStorage.getItem('trainingsapp.v1.tab'); if (t && !state.active && ['train', 'essen', 'plans', 'history', 'settings'].includes(t)) ui.tab = t; } catch {}
   await loadDefaultPlans();
   if (state.active) wakeLock(true);
   render();
