@@ -1,6 +1,5 @@
 // Lokaler Zustand (localStorage) und Abgleich mit dem GitHub-Daten-Repo.
 import { GitHubStore } from './github.js';
-import { syncNutrition, nPendingCount } from './nutrition.js';
 
 const KEY = 'trainingsapp.v1';
 const PLANS_PATH = 'data/plans.json';
@@ -134,8 +133,6 @@ async function doSync() {
       }
       state.pending.years = state.pending.years.filter(x => x !== y);
     }
-    // Ernährung (Ziele, Vorlagen, Mahlzeiten)
-    await syncNutrition(store);
     state.meta = { lastSync: Date.now(), lastError: null };
     return { ok: true };
   } catch (e) {
@@ -146,4 +143,4 @@ async function doSync() {
   }
 }
 
-export const pendingCount = () => state.pending.years.length + (state.pending.plans ? 1 : 0) + nPendingCount();
+export const pendingCount = () => state.pending.years.length + (state.pending.plans ? 1 : 0);

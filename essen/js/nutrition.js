@@ -1,7 +1,7 @@
 // Ernährung: lokaler Zustand, Abgleich mit dem Daten-Repo, Tagessummen und Auswertung.
 import { FOODS, DEFAULT_GOALS, DEFAULT_TEMPLATES, MEALS } from './foods.js';
 
-const KEY = 'trainingsapp.v1.ern.';
+const KEY = 'ernaehrung.v1.n.';
 const CONF_PATH = 'data/nutrition.json';
 const DIR = 'data/meals';
 

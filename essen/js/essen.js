@@ -605,3 +605,33 @@ export async function essenChange(e) {
 }
 
 export const essenSheetOpen = () => !!eu.sheet;
+
+// ---------- Verlauf: letzte 30 Tage ----------
+export function viewVerlauf() {
+  const days = lastDays(today(), 30).reverse().filter(x => x.n);
+  if (!days.length) return '<h1>Verlauf</h1><p class="empty">Noch keine Mahlzeiten eingetragen.</p>';
+  const g = nstate.conf.goals;
+  const avg = k => days.reduce((s, x) => s + x[k], 0) / days.length;
+  return `
+    <h1>Verlauf</h1>
+    <p class="sub">${days.length} ${days.length === 1 ? "Tag" : "Tage"} mit Einträgen in den letzten 30 Tagen</p>
+    <section class="ex">
+      <h2>Durchschnitt</h2>
+      <div class="avg-grid">
+        <div><strong>${de(avg('kcal'))}</strong><span>kcal</span></div>
+        <div><strong>${de(avg('p'))} g</strong><span>Eiweiß</span></div>
+        <div><strong>${de1(avg('salt'))} g</strong><span>Salz</span></div>
+        <div><strong>${de(avg('fib'))} g</strong><span>Ballastst.</span></div>
+      </div>
+    </section>
+    ${weekStrip(today())}
+    <div class="list">
+      ${days.map(x => {
+        const pOk = x.p >= g.pMin, kOk = Math.abs(x.kcal - x.goal) <= g.kcalTol + 150;
+        return `<button class="list-item" data-action="e-goto" data-d="${x.date}">
+          <strong>${esc(fmtDay(x.date))}</strong>
+          <span><span class="${kOk ? 'okc' : 'warn'}">${de(x.kcal)} kcal</span> · <span class="${pOk ? 'okc' : 'warn'}">${de(x.p)} g Eiweiß</span> · ${de1(x.salt)} g Salz</span>
+        </button>`;
+      }).join('')}
+    </div>`;
+}
