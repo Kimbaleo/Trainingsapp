@@ -12,13 +12,6 @@ Eigene Trainings-App fürs iPhone, als Web-App (PWA) über GitHub Pages. Pläne 
 - Übungsauswahl nach Muskelgruppen (mit Suche) beim Hinzufügen im Training und in Plänen, Katalog in `js/catalog.js`
 - Übung im Training ersetzen (⇄), wahlweise nur für dieses Training oder dauerhaft im Plan
 - Strong-CSV-Import
-- **Essen**: Mahlzeiten erfassen und kcal, Eiweiß, Fett, Kohlenhydrate, Ballaststoffe, Salz und Gemüse/Obst pro Tag aufsummieren
-  - Suchen in der Lebensmittelliste (`js/foods.js`) mit Standardportionen und Mengen-Faktor, eigene Lebensmittel von der Packung
-  - Vorlagen für typische Mahlzeiten (Frühstück, Abendbrot, Snack, Bier), eigene Vorlagen aus einer eingetragenen Mahlzeit
-  - Sprechen/Tippen: Text wie „2 Scheiben Vollkornbrot, 125 g Hüttenkäse“ wird erkannt (ohne KI lokal, mit KI genauer)
-  - Foto: die KI (Claude API) erkennt Lebensmittel und Mengen, vor dem Speichern prüfbar
-  - Tagesauswertung mit Hinweisen (Regeln nach den Zielen) und auf Wunsch ausführliche Coach-Auswertung per KI
-  - Tagesart Bürotag / Trainingstag / Wandertag mit eigenem kcal-Ziel, Ziele in den Einstellungen änderbar
 - Funktioniert offline, gleicht mit GitHub ab, sobald wieder Netz da ist
 
 ## Einrichtung
@@ -31,14 +24,9 @@ Eigene Trainings-App fürs iPhone, als Web-App (PWA) über GitHub Pages. Pläne 
 
 Der Token wird nur im Speicher der App auf deinem Gerät abgelegt und nur an api.github.com geschickt.
 
-4. **Optional, für Foto-Erkennung und KI:** Auf console.anthropic.com einen API-Schlüssel erstellen und Guthaben aufladen. In der App › Einstellungen › „KI für Foto und Sprache“ einfügen. Der Schlüssel bleibt nur auf dem Gerät und geht nur an api.anthropic.com.
-
 ## Datenformat (Repo `Trainingsdaten`)
 - `data/plans.json`: `{ plans: [{ id, name, note, exercises: [{ name, sets, repsMin, repsMax, rest (Sek.), inc (kg), start (kg|null), note }] }] }`
 - `data/workouts/<Jahr>.json`: `{ year, workouts: [{ id, start, name, plan, durationMin, notes, source, updatedAt, exercises: [{ name, notes, sets: [{ w, r, type? }] }] }] }`
-
-- `data/nutrition.json`: `{ goals, foods (eigene Lebensmittel), templates: [{ id, name, meal, items: [[foodId, Gramm]] }] }`
-- `data/meals/<Jahr>.json`: `{ year, entries: [{ id, date, meal (frueh|mittag|snack|abend), time, name, food, grams, per100: { kcal, p, f, c, fib, salt, alc }, cat, src, updatedAt }], days: { "YYYY-MM-DD": { type (normal|training|wander), ai, aiAt, updatedAt } } }`
 
 Pläne kannst du also auch direkt auf GitHub bearbeiten; die App holt sie beim nächsten Öffnen.
 

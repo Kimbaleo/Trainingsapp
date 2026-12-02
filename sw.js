@@ -1,9 +1,8 @@
 // Offline-Cache für die App-Dateien. Bei Änderungen VERSION erhöhen.
-const VERSION = 'v11';
+const VERSION = 'v10';
 const FILES = [
   './', './index.html', './style.css', './manifest.webmanifest',
   './js/app.js', './js/store.js', './js/github.js', './js/strong.js', './js/pictos.js', './js/catalog.js',
-  './js/foods.js', './js/nutrition.js', './js/essen.js', './js/ki.js',
   './data/plans.json', './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png',
 ];
 
