@@ -875,3 +875,11 @@ document.addEventListener('visibilitychange', () => {
   trySync();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 })();
+
+// iOS schiebt die Seite beim Tippen in ein Feld nach oben und manchmal nicht zurück.
+// Nach dem Schließen der Tastatur, beim Drehen und beim Zurückkehren die Seite wieder ausrichten.
+const fixViewport = () => setTimeout(() => { if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }, 120);
+document.addEventListener('focusout', fixViewport);
+window.visualViewport?.addEventListener('resize', fixViewport);
+window.addEventListener('orientationchange', fixViewport);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fixViewport(); });
