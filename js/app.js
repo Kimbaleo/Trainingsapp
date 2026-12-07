@@ -8,6 +8,14 @@ import { CATALOG, catalogEntry } from './catalog.js';
 
 // ---------- Helfer ----------
 const toTop = () => document.getElementById('main')?.scrollTo(0, 0);
+// Nur den Inhaltsbereich scrollen. scrollIntoView verschiebt auf dem iPhone auch die ganze Seite,
+// dann rutscht die untere Leiste hoch und darunter bleibt ein leerer Streifen.
+const scrollToEl = (el, block = 'start') => {
+  const m = document.getElementById('main');
+  if (!el || !m) return;
+  const top = el.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop;
+  m.scrollTo({ top: block === 'center' ? top - (m.clientHeight - el.offsetHeight) / 2 : top - 8, behavior: 'smooth' });
+};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const kg = n => (n == null || n === '' || isNaN(n)) ? '' : (+n).toLocaleString('de-DE', { maximumFractionDigits: 2 });
@@ -668,7 +676,7 @@ const actions = {
       const ss = supersets(state.active.exercises, x => x.target?.rest)[+el.dataset.i];
       if (ss?.pos === 1) {
         persist('active'); render();
-        document.querySelectorAll('main section.ex').item(+el.dataset.i + 1)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollToEl(document.querySelectorAll('main section.ex').item(+el.dataset.i + 1), 'center');
         return;
       }
       startRest(e.target?.rest ?? 90);
@@ -694,7 +702,7 @@ const actions = {
   'ex-add': () => openPicker('Übung hinzufügen', name => {
     state.active.exercises.push(makeActiveExercise(planExerciseFor(name)));
     persist('active'); render();
-    setTimeout(() => document.querySelectorAll('section.ex').item(state.active.exercises.length - 1)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    setTimeout(() => scrollToEl(document.querySelectorAll('section.ex').item(state.active.exercises.length - 1), 'start'), 50);
   }),
   'ex-swap': el => {
     const i = +el.dataset.i, old = state.active.exercises[i];
@@ -769,7 +777,7 @@ const actions = {
   },
   'pe-add': () => openPicker('Übung zum Plan hinzufügen', name => {
     ui.planEdit.exercises.push(planExerciseFor(name)); render();
-    setTimeout(() => document.querySelectorAll('section.ex.edit').item(ui.planEdit.exercises.length - 1)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    setTimeout(() => scrollToEl(document.querySelectorAll('section.ex.edit').item(ui.planEdit.exercises.length - 1), 'start'), 50);
   }),
   'pe-pick': el => {
     const i = +el.dataset.i;
@@ -878,7 +886,12 @@ document.addEventListener('visibilitychange', () => {
 
 // iOS schiebt die Seite beim Tippen in ein Feld nach oben und manchmal nicht zurück.
 // Nach dem Schließen der Tastatur, beim Drehen und beim Zurückkehren die Seite wieder ausrichten.
-const fixViewport = () => setTimeout(() => { if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }, 120);
+const fixViewport = () => setTimeout(() => {
+  if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
+    window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+  }
+}, 120);
+document.addEventListener('scroll', fixViewport, { passive: true });
 document.addEventListener('focusout', fixViewport);
 window.visualViewport?.addEventListener('resize', fixViewport);
 window.addEventListener('orientationchange', fixViewport);

@@ -192,11 +192,7 @@ body.sheet-open { overflow: hidden; }
 
 /* Festes Layout: nur der Inhalt scrollt, Kopf und untere Leiste bleiben stehen */
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-/* Body oben fest verankert. iOS rechnet die Höhe nach der Tastatur oder nach längerer Nutzung manchmal falsch. */
-body { display: flex; flex-direction: column; position: fixed; top: 0; right: 0; left: 0; bottom: auto; height: 100vh; height: 100dvh; padding-bottom: 0; }
-/* iOS gibt Home-Bildschirm-Apps manchmal einen Bereich unter der Leiste, in den die Seite nicht zeichnen darf.
-   Dieser Bereich zeigt den html-Hintergrund: in der Farbe der Leiste wirkt er wie ihre Verlängerung. */
-html { background: var(--card); }
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-bottom: 0; }
 header { position: static; flex-shrink: 0; }
 main {
   flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
