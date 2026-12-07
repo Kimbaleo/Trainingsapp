@@ -878,7 +878,17 @@ document.addEventListener('visibilitychange', () => {
 
 // iOS schiebt die Seite beim Tippen in ein Feld nach oben und manchmal nicht zurück.
 // Nach dem Schließen der Tastatur, beim Drehen und beim Zurückkehren die Seite wieder ausrichten.
-const fixViewport = () => setTimeout(() => { if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }, 120);
+const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const setAppHeight = () => {
+  if (!standalone) return;
+  document.documentElement.classList.add('standalone');
+  // iOS liefert screen.width/height immer im Hochformat; im Querformat ist die Höhe die kürzere Seite.
+  const portrait = matchMedia('(orientation: portrait)').matches;
+  const h = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  document.documentElement.style.setProperty('--app-h', h + 'px');
+};
+setAppHeight();
+const fixViewport = () => setTimeout(() => { setAppHeight(); if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }, 120);
 document.addEventListener('focusout', fixViewport);
 window.visualViewport?.addEventListener('resize', fixViewport);
 window.addEventListener('orientationchange', fixViewport);

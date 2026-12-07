@@ -192,9 +192,11 @@ body.sheet-open { overflow: hidden; }
 
 /* Festes Layout: nur der Inhalt scrollt, Kopf und untere Leiste bleiben stehen */
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-/* Body fest an alle vier Ränder hängen statt 100dvh: iOS rechnet die Höhe nach der Tastatur oder
-   nach längerer Nutzung manchmal falsch, dann entsteht unter der Leiste eine Lücke. */
-body { display: flex; flex-direction: column; position: fixed; top: 0; right: 0; bottom: 0; left: 0; height: auto; padding-bottom: 0; }
+/* Body oben fest verankert. iOS rechnet die Höhe nach der Tastatur oder nach längerer Nutzung manchmal falsch. */
+body { display: flex; flex-direction: column; position: fixed; top: 0; right: 0; left: 0; bottom: auto; height: 100vh; height: 100dvh; padding-bottom: 0; }
+/* Als Home-Bildschirm-App gibt es keine Browserleisten: die volle Bildschirmhöhe nehmen (von app.js gesetzt),
+   unabhängig davon, was iOS nach Tastatur oder Hintergrund als Höhe meldet. */
+html.standalone body { height: 100lvh; height: var(--app-h, 100lvh); }
 header { position: static; flex-shrink: 0; }
 main {
   flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
