@@ -119,7 +119,7 @@ label.block input, label.block textarea { margin-top: 4px; }
 .k2 { background: var(--muted); margin-left: 10px; }
 
 nav {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr);
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 6; display: grid; grid-template-columns: repeat(5, 1fr);
   background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
 }
 nav button { border: 0; background: none; padding: 8px 0 6px; display: grid; gap: 1px; font-size: 11px; color: var(--muted); justify-items: center; }
@@ -211,3 +211,43 @@ nav { position: static; flex-shrink: 0; }
 .tips ul { margin: 8px 0 2px; padding-left: 20px; font-size: 14px; line-height: 1.45; }
 .tips li + li { margin-top: 3px; }
 label.block .sub { display: inline; font-size: 12px; margin: 0; }
+
+/* Ausdauer */
+.section { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 20px 0 4px; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 9px; background: var(--input); color: var(--muted); vertical-align: 1px; }
+.badge.hard { background: var(--accent); color: var(--accent-text); }
+.badge.ok { background: var(--done); color: var(--ok); }
+.badge.kraft { background: var(--text); color: var(--bg); }
+.cardio-card.today { border: 2px solid var(--accent); }
+.how { margin: 8px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.45; }
+.how li + li { margin-top: 2px; }
+.reason { margin: 6px 0 -4px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.today-box h2 { font-size: 17px; }
+.list-item.day { grid-template-columns: 74px 1fr; align-items: start; gap: 8px; }
+.list-item.day .day-name { color: var(--muted); font-size: 14px; padding-top: 1px; }
+.list-item.day .day-what { color: var(--text); font-size: 15px; }
+.list-item.day .day-what span { font-size: 13px; }
+.list-item.day.frei .day-what strong { font-weight: 500; color: var(--muted); }
+.list-item.day.cardio { border-left: 4px solid var(--accent); }
+.list-item.day.kraft { border-left: 4px solid var(--text); }
+.list-item.cardio strong { color: var(--accent); }
+.chips.wrap { flex-wrap: wrap; }
+.chips button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.seg.three { grid-template-columns: repeat(3, 1fr); }
+select { font: inherit; color: var(--text); background: var(--input); border: 0; border-radius: 10px; padding: 10px 12px; width: 100%; margin-top: 4px; }
+.cardio-hint { display: flex; justify-content: space-between; width: 100%; text-align: left; border: 0; background: var(--card); border-left: 4px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin: 4px 0 12px; font-weight: 600; }
+.cardio-hint span { color: var(--accent); }
+.cardio-hint.plain { font-weight: 400; border-left-color: var(--text); }
+.run-clock { font-size: 64px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; margin: 16px 0 8px; }
+.run-bar { height: 8px; background: var(--input); border-radius: 99px; overflow: hidden; }
+.run-bar div { height: 100%; width: 0; background: var(--accent); transition: width .5s linear; }
+.phase { display: grid; gap: 4px; text-align: center; margin: 14px 0; padding: 16px; border-radius: var(--radius); background: var(--card); }
+.phase strong { font-size: 19px; }
+.phase span { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.phase small { color: var(--muted); }
+.phase.hard { background: var(--accent); color: var(--accent-text); }
+.phase.hard small { color: inherit; opacity: .8; }
+.wk-bar.cardio { background: var(--muted); opacity: .6; border-radius: 6px 6px 0 0; margin-bottom: -3px; }
+.wk span em { font-style: normal; color: var(--muted); margin-left: 2px; }
+.k-kraft, .k-cardio { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); vertical-align: -1px; margin-left: 6px; }
+.k-cardio { background: var(--muted); opacity: .6; }
