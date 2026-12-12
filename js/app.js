@@ -5,6 +5,9 @@ import {
 import { strongToWorkouts } from './strong.js';
 import { picto } from './pictos.js';
 import { CATALOG, catalogEntry } from './catalog.js';
+import {
+  planWeek, cardioConfig, suggestMinutes, sessionById, cardioSummary, isCardio, parseDay, BERG, DEVICES, WEEKDAYS,
+} from './cardio.js';
 
 // ---------- Helfer ----------
 const toTop = () => document.getElementById('main')?.scrollTo(0, 0);
@@ -151,11 +154,12 @@ function startRest(sec) {
   ui.restDone = null;
   ui.rest = { endAt: Date.now() + sec * 1000, total: sec };
   saveRest();
-  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
+  initAudio();
   clearInterval(restTimer);
   restTimer = setInterval(tickRest, 250);
   tickRest();
 }
+function initAudio() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {} }
 function stopRest() { clearInterval(restTimer); ui.rest = null; ui.restDone = null; saveRest(); renderRest(); }
 function tickRest() {
   if (!ui.rest) return;
@@ -359,10 +363,11 @@ function render() {
   renderHeader();
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
   const main = $('#main');
-  const views = { train: viewTrain, plans: viewPlans, history: viewHistory, settings: viewSettings };
+  const views = { train: viewTrain, cardio: viewCardio, plans: viewPlans, history: viewHistory, settings: viewSettings };
   main.innerHTML = views[ui.tab]();
   renderRest();
   if (ui.tab === 'train' && state.active) startClock();
+  if (ui.tab === 'cardio' && state.cardioRun && !ui.cardioLog) startRunClock(); else clearInterval(runTimer);
 }
 
 let clock = null;
@@ -380,11 +385,12 @@ function startClock() {
 function viewTrain() {
   if (state.active) return viewActive();
   const plans = state.plans?.plans || [];
-  const last = workoutList()[0];
+  const last = workoutList().find(w => !isCardio(w));
   const lastByPlan = id => workoutList().find(w => w.plan === id);
   return `
     <h1>Training</h1>
     ${last ? `<p class="sub">Zuletzt: ${esc(last.name)}, ${fmtDate(last.start)}</p>` : ''}
+    ${cardioHint()}
     <div class="cards">
       ${plans.map(p => {
         const lp = lastByPlan(p.id);
@@ -400,6 +406,15 @@ function viewTrain() {
         <span class="card-sub">Ohne Plan, Übungen selbst hinzufügen</span>
       </button>
     </div>`;
+}
+
+// Hinweis auf dem Training-Reiter, was heute laut Wochenplan dran ist.
+function cardioHint() {
+  if (state.cardioRun) return `<button class="cardio-hint" data-action="go-cardio">♥ Ausdauer läuft gerade <span>›</span></button>`;
+  const d = planWeek(workoutList(), state.plans).days[0];
+  if (d.type === 'cardio') return `<button class="cardio-hint" data-action="go-cardio">♥ Heute Ausdauer: ${esc(d.session?.name || '')} (${d.intensity}) <span>›</span></button>`;
+  if (d.type === 'kraft') return `<p class="cardio-hint plain">Heute laut Wochenplan: <strong>${esc(d.plan?.name || 'Krafttraining')}</strong></p>`;
+  return '';
 }
 
 // Tipps fürs nächste Training: Stichpunkte pro Plan (plans.json: tips, tipsDate).
@@ -540,11 +555,15 @@ function viewHistory() {
   const weeks = weekCounts(list, 8);
   return `<h1>Verlauf</h1>${tabs}
     <div class="weeks" aria-label="Einheiten pro Woche, letzte 8 Wochen">
-      ${weeks.map(w => `<div class="wk"><div class="wk-bar" style="height:${w.n * 18 + 3}px"></div><span>${w.n}</span></div>`).join('')}
+      ${weeks.map(w => `<div class="wk"><div class="wk-bar cardio" style="height:${w.c * 12}px"></div><div class="wk-bar" style="height:${w.n * 18 + 3}px"></div><span>${w.n}${w.c ? `<em>+${w.c}</em>` : ''}</span></div>`).join('')}
     </div>
-    <p class="sub center">Einheiten pro Woche, letzte 8 Wochen (Ziel: 2)</p>
+    <p class="sub center">Pro Woche (letzte 8): <span class="k-kraft"></span> Kraft, Ziel 2 <span class="k-cardio"></span> Ausdauer</p>
     <div class="list">
       ${list.slice(0, 200).map(w => {
+        if (isCardio(w)) return `<button class="list-item cardio" data-action="workout" data-id="${esc(w.id)}">
+          <strong>♥ ${esc(w.name)}</strong>
+          <span>${fmtDate(w.start)} · ${esc(cardioSummary(w.cardio))}</span>
+        </button>`;
         const sets = w.exercises.reduce((n, e) => n + working(e.sets).length, 0);
         return `<button class="list-item" data-action="workout" data-id="${esc(w.id)}">
           <strong>${esc(w.name)}</strong>
@@ -557,17 +576,27 @@ function viewHistory() {
 function weekCounts(list, n) {
   const monday = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getTime(); };
   const thisWeek = monday(new Date());
-  const out = Array.from({ length: n }, (_, i) => ({ start: thisWeek - (n - 1 - i) * 7 * 864e5, n: 0 }));
+  const out = Array.from({ length: n }, (_, i) => ({ start: thisWeek - (n - 1 - i) * 7 * 864e5, n: 0, c: 0 }));
   for (const w of list) {
     const m = monday(w.start);
     const slot = out.find(o => Math.abs(o.start - m) < 864e5 * 0.5);
-    if (slot) slot.n++;
+    if (slot) isCardio(w) ? slot.c++ : slot.n++;
   }
   return out;
 }
 
 function viewWorkout(w) {
   if (!w || w.deleted) { ui.detail = null; return viewHistory(); }
+  if (isCardio(w)) {
+    const c = w.cardio || {};
+    return `
+    <button class="back" data-action="back">‹ Verlauf</button>
+    <h1>♥ ${esc(w.name)}</h1>
+    <p class="sub">${fmtDate(w.start)}${c.device && c.device !== w.name ? ' · ' + esc(c.device) : ''}${c.intensity ? ' · ' + esc(c.intensity) : ''}</p>
+    <section class="ex"><p class="target">${esc(cardioSummary(c))}</p>${c.feel ? `<p class="sub">Gefühl: ${esc(c.feel)}</p>` : ''}</section>
+    ${w.notes ? `<p class="note-text">${esc(w.notes)}</p>` : ''}
+    <button class="btn danger wide" data-action="workout-del" data-id="${esc(w.id)}">Einheit löschen</button>`;
+  }
   const vol = w.exercises.reduce((v, e) => v + working(e.sets).reduce((a, s) => a + s.w * s.r, 0), 0);
   return `
     <button class="back" data-action="back">‹ Verlauf</button>
@@ -660,6 +689,186 @@ function viewSettings() {
     </section>`;
 }
 
+// ---------- Ausdauer ----------
+const fmtDay = k => parseDay(k).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+const FIELD = {
+  speed: { label: 'Tempo km/h', mode: 'decimal' }, incline: { label: 'Steigung %', mode: 'decimal' },
+  level: { label: 'Stufe', mode: 'decimal' }, hr: { label: 'Puls Ø', mode: 'numeric' },
+  hm: { label: 'Höhenmeter', mode: 'numeric' }, km: { label: 'Strecke km', mode: 'decimal' },
+};
+const badge = d => d.intensity === 'intervall' ? '<span class="badge hard">Intervalle</span>' : '<span class="badge">locker</span>';
+
+function dayLine(d) {
+  const map = {
+    kraft: () => `<strong>Kraft: ${esc(d.plan?.name || '')}</strong>${d.catchUp ? ' <span class="badge kraft">nachholen</span>' : ''}`,
+    'kraft-done': () => `<strong>${esc(d.plan?.name || 'Krafttraining')}</strong> <span class="badge ok">erledigt</span>`,
+    cardio: () => `<strong>${esc(d.session?.name || 'Ausdauer')}</strong> ${badge(d)}`,
+    'cardio-done': () => `<strong>${esc(d.done?.name || 'Ausdauer')}</strong> <span class="badge ok">erledigt</span>`,
+    'berg-done': () => `<strong>Bergtour</strong> <span class="badge ok">erledigt</span>`,
+    frei: () => `<strong>${/Bergtour/.test(d.reason) ? 'Bergtour oder frei' : 'Ruhetag'}</strong>`,
+  };
+  return (map[d.type] || map.frei)();
+}
+
+function sessionCard(s, list, { primary = false, minutes = null } = {}) {
+  const sug = minutes || suggestMinutes(s, list);
+  return `<section class="ex cardio-card ${primary ? 'today' : ''}">
+    <div class="ex-head"><h2>${esc(s.name)}</h2>${s.intensity === 'intervall' ? '<span class="badge hard">Intervalle</span>' : '<span class="badge">locker</span>'}</div>
+    <p class="target">${s.phases ? `${s.phases.reduce((n, p) => n + p.min, 0)} Min.` : `${sug.min} Min.`}${s.intensity === 'locker' ? ` · Puls ${esc(cardioConfig(state.plans).hr)}` : ''}</p>
+    ${s.phases ? '' : `<p class="hint ${/heute/.test(sug.text) ? 'up' : ''}">${esc(sug.text)}</p>`}
+    <ul class="how">${(s.how || []).map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+    <div class="row">
+      <button class="btn ${primary ? 'primary' : ''} small" data-action="cardio-start" data-id="${esc(s.id)}" data-min="${sug.min}">▶ Starten</button>
+      <button class="btn ghost small" data-action="cardio-log" data-id="${esc(s.id)}" data-min="${sug.min}">Nur eintragen</button>
+    </div>
+  </section>`;
+}
+
+function viewCardio() {
+  if (ui.cardioLog) return viewCardioLog();
+  if (state.cardioRun) return viewCardioRun();
+  const list = workoutList();
+  const { days, cfg, weekTarget, weekDone, longTour } = planWeek(list, state.plans);
+  const today = days[0];
+  let todayHtml;
+  if (today.type === 'cardio') {
+    todayHtml = `<p class="reason">${esc(today.reason)}</p>${sessionCard(today.session, list, { primary: true })}`;
+  } else if (today.type === 'kraft') {
+    todayHtml = `<section class="ex today-box"><h2>Heute Krafttraining: ${esc(today.plan?.name || '')}</h2>
+      <p class="sub">${esc(today.reason)}. Ausdauer heute weglassen oder höchstens 10 Min. locker zum Aufwärmen.</p>
+      <button class="btn primary small" data-action="go-train">Zum Training</button></section>`;
+  } else {
+    todayHtml = `<section class="ex today-box"><h2>${dayLine(today)}</h2><p class="sub">${esc(today.reason)}</p>
+      ${today.type === 'frei' ? '<p class="sub">Lust auf Bewegung? Dann eine lockere Einheit von unten, gern auch nur 20–30 Min.</p>' : ''}</section>`;
+  }
+  const days7 = days.slice(1);
+  return `
+    <h1>Ausdauer</h1>
+    <p class="sub">Diese Woche: <strong>${weekDone} von ${weekTarget}</strong> Einheiten${longTour ? ' (nach langer Bergtour reicht eine)' : ''}</p>
+    <h3 class="section">Heute, ${fmtDay(days[0].day)}</h3>
+    ${todayHtml}
+    <h3 class="section">Die nächsten Tage</h3>
+    <div class="list">
+      ${days7.map(d => `<div class="list-item static day ${d.type}">
+        <span class="day-name">${fmtDay(d.day)}</span>
+        <span class="day-what">${dayLine(d)}${d.type === 'cardio' ? `<br><span>${esc(d.reason)}</span>` : d.type === 'kraft' ? '' : ''}</span>
+      </div>`).join('')}
+    </div>
+    <p class="sub">Der Vorschlag passt sich an, sobald du Kraft- oder Ausdauertraining einträgst.</p>
+    <details class="tips" open><summary>💡 So geht's richtig</summary><ul>${cfg.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>
+    <h3 class="section">Alle Einheiten</h3>
+    ${cfg.sessions.map(s => sessionCard(s, list)).join('')}
+    <section class="ex cardio-card">
+      <div class="ex-head"><h2>Bergtour</h2><span class="badge">zählt als Ausdauer</span></div>
+      <p class="sub">Trag deine Tour ein, damit der Wochenplan sie berücksichtigt. Ab 3 Std. reicht in der Woche danach eine Einheit.</p>
+      <button class="btn ghost small" data-action="cardio-log" data-id="BERG" data-min="240">Bergtour eintragen</button>
+    </section>
+    <section class="ex">
+      <h2>Einstellungen Ausdauer</h2>
+      <p class="sub">An diesen Tagen planst du normalerweise Krafttraining:</p>
+      <div class="chips wrap">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="${cfg.strengthDays.includes(d) ? 'on' : ''}" data-action="cardio-sday" data-d="${d}">${WEEKDAYS[d]}</button>`).join('')}</div>
+      <p class="sub">Ausdauer-Einheiten pro Woche:</p>
+      <div class="chips">${[1, 2, 3].map(n => `<button class="${cfg.perWeek === n ? 'on' : ''}" data-action="cardio-perweek" data-n="${n}">${n}</button>`).join('')}</div>
+    </section>`;
+}
+
+// Laufende Einheit mit Uhr; bei Intervallen mit Phasen-Anzeige und Ton beim Wechsel.
+function cardioPhase(s, sec) {
+  if (!s?.phases) return null;
+  let t = 0;
+  for (let i = 0; i < s.phases.length; i++) {
+    const p = s.phases[i], end = t + p.min * 60;
+    if (sec < end) return { i, p, left: end - sec, next: s.phases[i + 1] };
+    t = end;
+  }
+  return { i: s.phases.length, p: { label: 'Geschafft! Locker ausgehen', hard: false }, left: 0 };
+}
+
+function viewCardioRun() {
+  const r = state.cardioRun, s = sessionById(cardioConfig(state.plans), r.session);
+  return `
+    <div class="active-head">
+      <div><h1>${esc(s?.name || 'Ausdauer')}</h1><span class="sub">Ziel ${r.min} Min.${s?.intensity === 'locker' ? ` · Puls ${esc(cardioConfig(state.plans).hr)}` : ''}</span></div>
+      <button class="btn primary" data-action="cardio-finish">Fertig</button>
+    </div>
+    <div class="run-clock" id="run-clock">0:00</div>
+    <div class="run-bar"><div id="run-bar"></div></div>
+    ${s?.phases ? `<div class="phase" id="run-phase"></div>` : ''}
+    <ul class="how">${(s?.how || []).map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+    <p class="sub">Der Bildschirm bleibt an. Du kannst die App auch schließen, die Zeit läuft weiter.</p>
+    <button class="btn danger wide" data-action="cardio-cancel">Abbrechen</button>`;
+}
+
+let runTimer = null;
+function startRunClock() {
+  clearInterval(runTimer);
+  const s = sessionById(cardioConfig(state.plans), state.cardioRun?.session);
+  let lastPhase = null;
+  const tick = () => {
+    const r = state.cardioRun, el = $('#run-clock');
+    if (!r || !el) return clearInterval(runTimer);
+    const sec = Math.floor((Date.now() - r.startedMs) / 1000);
+    el.textContent = fmtRest(sec);
+    $('#run-bar').style.width = `${Math.min(100, sec / (r.min * 60) * 100)}%`;
+    if (sec >= r.min * 60 && !r.goalBeeped) { r.goalBeeped = true; persist('cardioRun'); beep(); toast('Zielzeit erreicht 👍'); }
+    const ph = cardioPhase(s, sec), box = $('#run-phase');
+    if (ph && box) {
+      if (lastPhase !== null && ph.i !== lastPhase) { beep(); navigator.vibrate?.([300, 100, 300]); }
+      lastPhase = ph.i;
+      box.className = 'phase' + (ph.p.hard ? ' hard' : '');
+      box.innerHTML = `<strong>${esc(ph.p.label)}</strong>${ph.left ? `<span>${fmtRest(ph.left)}</span>` : ''}${ph.next ? `<small>Danach: ${esc(ph.next.label)}</small>` : ''}`;
+    }
+  };
+  tick(); runTimer = setInterval(tick, 500);
+}
+
+function viewCardioLog() {
+  const f = ui.cardioLog, s = f.session === 'BERG' ? BERG : sessionById(cardioConfig(state.plans), f.session);
+  const fields = s?.fields || ['level', 'hr'];
+  const inp = k => `<label>${FIELD[k].label}<input inputmode="${FIELD[k].mode}" data-cl="${k}" value="${esc(f[k] ?? '')}"></label>`;
+  return `
+    <button class="back" data-action="cardio-log-cancel">‹ Ausdauer</button>
+    <h1>${esc(s?.name || 'Ausdauer')} eintragen</h1>
+    <label class="block">Datum<input type="date" data-cl="date" value="${esc(f.date)}"></label>
+    ${f.session === 'BERG' ? '' : `<label class="block">Gerät<select data-cl="device">${DEVICES.filter(d => d !== 'Bergtour').map(d => `<option ${d === f.device ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></label>`}
+    <div class="grid">
+      <label>Dauer Min.<input inputmode="numeric" data-cl="min" value="${esc(f.min ?? '')}"></label>
+      ${fields.map(inp).join('')}
+      ${fields.includes('hr') ? '' : inp('hr')}
+    </div>
+    <p class="sub">Wie war's?</p>
+    <div class="seg three">${['leicht', 'passend', 'hart'].map(x => `<button class="${f.feel === x ? 'on' : ''}" data-action="cardio-feel" data-v="${x}">${x}</button>`).join('')}</div>
+    <label class="block">Notiz<textarea data-cl="notes" rows="2">${esc(f.notes || '')}</textarea></label>
+    <button class="btn primary wide" data-action="cardio-save">Speichern</button>`;
+}
+
+function saveCardio() {
+  const f = ui.cardioLog, cfg = cardioConfig(state.plans);
+  const s = sessionById(cfg, f.session);
+  const min = Math.round(num(f.min) ?? 0);
+  if (!min) { toast('Bitte die Dauer eintragen'); return; }
+  const today = now().slice(0, 10);
+  const start = f.startIso || (f.date === today ? now() : `${f.date}T${f.session === 'BERG' ? '09:00:00' : '18:00:00'}`);
+  const c = { session: f.session, device: f.session === 'BERG' ? 'Bergtour' : f.device, intensity: s?.intensity || 'locker', min };
+  for (const k of ['speed', 'incline', 'level', 'hr', 'hm', 'km']) { const v = num(f[k]); if (v != null) c[k] = v; }
+  if (f.feel) c.feel = f.feel;
+  const w = {
+    id: f.id || 'cardio-' + Date.now(), start, name: s?.name || 'Ausdauer', plan: null, kind: 'cardio',
+    durationMin: min, notes: f.notes || '', source: 'app', exercises: [], cardio: c,
+  };
+  upsertWorkout(w);
+  ui.cardioLog = null; render(); toTop();
+  toast(f.session === 'BERG' ? 'Bergtour gespeichert' : 'Ausdauer gespeichert');
+  trySync();
+}
+
+function setCardioCfg(change) {
+  const plans = clone(state.plans);
+  const cur = cardioConfig(plans);
+  plans.cardio = { ...(plans.cardio || {}), ...change(cur) };
+  setPlans(plans); render(); trySync();
+}
+
 // ---------- Ereignisse ----------
 const actions = {
   start: el => startWorkout(el.dataset.id),
@@ -730,6 +939,38 @@ const actions = {
   'rest-plus': () => { if (ui.rest) { ui.rest.endAt += 15000; ui.rest.total += 15; saveRest(); renderRest(); } },
   'rest-minus': () => { if (ui.rest) { ui.rest.endAt -= 15000; saveRest(); tickRest(); } },
   'rest-skip': stopRest,
+
+  'go-cardio': () => { ui.tab = 'cardio'; render(); toTop(); },
+  'go-train': () => { ui.tab = 'train'; render(); toTop(); },
+  'cardio-start': el => {
+    if (state.active) { toast('Erst das laufende Krafttraining beenden'); return; }
+    initAudio();
+    state.cardioRun = { session: el.dataset.id, min: +el.dataset.min || 30, startedMs: Date.now(), start: now() };
+    persist('cardioRun'); wakeLock(true); render(); toTop();
+  },
+  'cardio-finish': () => {
+    const r = state.cardioRun, s = sessionById(cardioConfig(state.plans), r.session);
+    ui.cardioLog = { session: r.session, device: s?.device, min: Math.max(1, Math.round((Date.now() - r.startedMs) / 60000)), date: r.start.slice(0, 10), startIso: r.start };
+    state.cardioRun = null; persist('cardioRun'); wakeLock(false); render(); toTop();
+  },
+  'cardio-cancel': () => {
+    if (!confirm('Ausdauer-Einheit abbrechen, ohne zu speichern?')) return;
+    state.cardioRun = null; persist('cardioRun'); wakeLock(false); render();
+  },
+  'cardio-log': el => {
+    const s = sessionById(cardioConfig(state.plans), el.dataset.id);
+    ui.cardioLog = { session: el.dataset.id, device: s?.device, min: +el.dataset.min || '', date: now().slice(0, 10) };
+    render(); toTop();
+  },
+  'cardio-log-cancel': () => { ui.cardioLog = null; render(); },
+  'cardio-feel': el => { ui.cardioLog.feel = ui.cardioLog.feel === el.dataset.v ? null : el.dataset.v; render(); },
+  'cardio-save': saveCardio,
+  'cardio-sday': el => setCardioCfg(c => {
+    const d = +el.dataset.d, set = new Set(c.strengthDays);
+    set.has(d) ? set.delete(d) : set.add(d);
+    return { strengthDays: [...set].sort() };
+  }),
+  'cardio-perweek': el => setCardioCfg(() => ({ perWeek: +el.dataset.n })),
 
   'plan-edit': el => {
     const p = clone(state.plans.plans.find(p => p.id === el.dataset.id));
@@ -821,7 +1062,7 @@ const actions = {
 document.addEventListener('click', e => {
   const nav = e.target.closest('nav button');
   if (nav) {
-    ui.tab = nav.dataset.tab; ui.detail = null; ui.exercise = null;
+    ui.tab = nav.dataset.tab; ui.detail = null; ui.exercise = null; ui.cardioLog = null;
     if (ui.tab !== 'plans') ui.planEdit = null;
     render(); toTop(); return;
   }
@@ -842,6 +1083,7 @@ document.addEventListener('input', e => {
     }
     persist('active');
   }
+  if (ui.cardioLog && d.cl) ui.cardioLog[d.cl] = t.value;
   if (ui.planEdit) {
     if (d.pp) ui.planEdit[d.pp] = t.value;
     if (d.pe != null) ui.planEdit.exercises[+d.pe][d.f] = t.value;
@@ -867,6 +1109,7 @@ window.addEventListener('online', () => trySync());
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     if (state.active) { wakeLock(true); resumeRest(); }
+    if (state.cardioRun) wakeLock(true);
     if (pendingCount()) trySync();
   }
 });
@@ -877,7 +1120,7 @@ document.addEventListener('visibilitychange', () => {
     state.settings = { owner: 'Kimbaleo', repo: 'Trainingsdaten', branch: 'main', token: '' };
   }
   await loadDefaultPlans();
-  if (state.active) wakeLock(true);
+  if (state.active || state.cardioRun) wakeLock(true);
   render();
   resumeRest();
   trySync();
