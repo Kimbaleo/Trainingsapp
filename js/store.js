@@ -18,6 +18,7 @@ export const state = {
   workouts: load('workouts', {}),        // id -> workout
   pending: load('pending', { plans: false, years: [] }),
   active: load('active', null),          // laufendes Training
+  cardioRun: load('cardioRun', null),    // laufende Ausdauer-Einheit (Timer)
   meta: load('meta', { lastSync: null, lastError: null }),
 };
 
