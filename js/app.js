@@ -686,7 +686,8 @@ function viewSettings() {
       <h2>Daten</h2>
       <p class="sub">${total} Einheiten gespeichert, ${(state.plans?.plans || []).length} Pläne.</p>
       <button class="btn ghost" data-action="export">Als JSON herunterladen</button>
-    </section>`;
+    </section>
+    <p class="sub diag">${esc(screenInfo())}</p>`;
 }
 
 // ---------- Ausdauer ----------
@@ -1135,6 +1136,24 @@ const fixViewport = () => setTimeout(() => {
   }
 }, 120);
 document.addEventListener('scroll', fixViewport, { passive: true });
+// iOS-Fehler bei Home-Bildschirm-Apps: Nach Tastatur-Nutzung wird das App-Fenster manchmal kürzer als der
+// Bildschirm und reicht nicht mehr bis zum Home-Balken. Dann den Abstand für den Home-Balken unter der Leiste
+// weglassen, sonst bleibt zusätzlich zum grauen iOS-Streifen ein weißer Leerraum.
+const standaloneApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const checkShrunk = () => {
+  const portrait = matchMedia('(orientation: portrait)').matches;
+  const full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  document.documentElement.classList.toggle('shrunk', standaloneApp && full - window.innerHeight > 20);
+};
+checkShrunk();
+window.addEventListener('resize', () => setTimeout(checkShrunk, 150));
+window.visualViewport?.addEventListener('resize', () => setTimeout(checkShrunk, 150));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkShrunk, 150); });
+const screenInfo = () => {
+  const sab = getComputedStyle(document.documentElement).getPropertyValue('--sab').trim();
+  const nav = document.querySelector('nav')?.getBoundingClientRect();
+  return `Bildschirm ${screen.width}×${screen.height} · Fenster ${window.innerWidth}×${window.innerHeight} · sichtbar ${Math.round(window.visualViewport?.height ?? 0)} · Home-Abstand ${sab || '?'} · Leiste unten ${Math.round(nav?.bottom ?? 0)} · ${standaloneApp ? 'App' : 'Browser'}${document.documentElement.classList.contains('shrunk') ? ' · verkürzt' : ''}`;
+};
 document.addEventListener('focusout', fixViewport);
 window.visualViewport?.addEventListener('resize', fixViewport);
 window.addEventListener('orientationchange', fixViewport);

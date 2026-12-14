@@ -251,3 +251,10 @@ select { font: inherit; color: var(--text); background: var(--input); border: 0;
 .wk span em { font-style: normal; color: var(--muted); margin-left: 2px; }
 .k-kraft, .k-cardio { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); vertical-align: -1px; margin-left: 6px; }
 .k-cardio { background: var(--muted); opacity: .6; }
+
+/* Fenster von iOS verkürzt (siehe checkShrunk in app.js): kein Home-Balken-Abstand nötig */
+:root { --sab: env(safe-area-inset-bottom); }
+html.shrunk nav { padding-bottom: 0; }
+html.shrunk .sheet { padding-bottom: 12px; }
+html.shrunk .rest { bottom: 64px; }
+.diag { font-size: 11px; margin-top: 16px; }
