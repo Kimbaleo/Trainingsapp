@@ -1,5 +1,5 @@
 // Offline-Cache der Ernährungs-App. Bei Änderungen VERSION erhöhen.
-const VERSION = 'essen-v1';
+const VERSION = 'essen-v2';
 const FILES = [
   './', './index.html', './style.css', './manifest.webmanifest',
   './js/main.js', './js/essen.js', './js/foods.js', './js/nutrition.js', './js/ki.js', './js/github.js',

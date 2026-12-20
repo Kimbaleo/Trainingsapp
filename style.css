@@ -258,3 +258,6 @@ html.shrunk nav { padding-bottom: 0; }
 html.shrunk .sheet { padding-bottom: 12px; }
 html.shrunk .rest { bottom: 64px; }
 .diag { font-size: 11px; margin-top: 16px; }
+
+/* iOS vergrößert die Seite beim Antippen, wenn ein Eingabefeld kleiner als 16px ist. Darum nie kleiner. */
+input, textarea, select { font-size: max(16px, 1em); }

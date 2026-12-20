@@ -290,3 +290,6 @@ label.block .sub { display: inline; font-size: 12px; margin: 0; }
 .avg-grid span { color: var(--muted); font-size: 12px; }
 .okc { color: var(--ok); }
 .list-item span .okc { color: var(--ok); } .list-item span .warn { color: var(--warn); }
+
+/* iOS vergrößert die Seite beim Antippen, wenn ein Eingabefeld kleiner als 16px ist. Darum nie kleiner. */
+input, textarea, select { font-size: max(16px, 1em); }

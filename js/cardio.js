@@ -22,7 +22,7 @@ export const DEFAULT_CARDIO = {
     },
     {
       id: 'CT', name: 'Crosstrainer locker', device: 'Crosstrainer', intensity: 'locker',
-      start: 30, max: 45, step: 5, fields: ['level', 'hr'],
+      start: 30, max: 45, step: 5, fields: ['level', 'km', 'hr'],
       how: [
         '5 Min. ruhig einrollen',
         'Widerstand so wählen, dass der Puls bei 115–130 liegt',
