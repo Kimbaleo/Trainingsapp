@@ -1131,6 +1131,8 @@ document.addEventListener('visibilitychange', () => {
 // iOS schiebt die Seite beim Tippen in ein Feld nach oben und manchmal nicht zurück.
 // Nach dem Schließen der Tastatur, beim Drehen und beim Zurückkehren die Seite wieder ausrichten.
 const fixViewport = () => setTimeout(() => {
+  // Ist die Seite gerade vergrößert (Zoom), nicht zurückspringen: das gibt sonst ein Flackern
+  if ((window.visualViewport?.scale ?? 1) > 1.01) return;
   if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
     window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
   }
